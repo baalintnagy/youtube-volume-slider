@@ -208,6 +208,20 @@
 
     /* ---------------------------------------------------------------- render */
 
+    /* Shows the YouTube-control colors in the preview; unset = YouTube's look. */
+    function renderPlayerPreview() {
+        const seek = settings.seekBar;
+        const trackRgb = (F.hexToRgb(seek.trackColor) || [0, 0, 0]).join(', ');
+        const vars = {
+            '--seek': seek.enabled ? seek.color : '',
+            '--seek-track': seek.enabled ? `rgba(${trackRgb}, ${seek.trackOpacity})` : '',
+            '--ap-on': settings.autoplay.enabled ? settings.autoplay.onColor : '',
+            '--ap-knob': settings.autoplay.enabled ? settings.autoplay.knobColor : '',
+        };
+        const style = $('.preview-player').style;
+        Object.entries(vars).forEach(([name, value]) => style.setProperty(name, value));
+    }
+
     function render(opts = {}) {
         const type = settings.curve.type;
         fillInputs(opts.skip);
@@ -220,6 +234,10 @@
             el.hidden = el.dataset.forCurve !== type;
         });
         $('#toCustom').hidden = type === 'custom';
+        $$('[data-when]').forEach((el) => {
+            el.hidden = !getPath(settings, el.dataset.when);
+        });
+        renderPlayerPreview();
         document.body.classList.toggle('disabled', !settings.enabled);
         editor.setConfig(settings.curve, settings.maxVolume);
         editor.setMarker(previewPosition);

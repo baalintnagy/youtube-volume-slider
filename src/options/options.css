@@ -102,12 +102,31 @@ code {
 .preview-progress {
     height: 3px;
     margin: 0 12px;
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--seek-track, rgba(255, 255, 255, 0.2));
 }
 .preview-progress div {
     width: 28%;
     height: 100%;
-    background: #f03;
+    background: var(--seek, linear-gradient(90deg, #f03 80%, #ff2791));
+}
+/* Mirrors YouTube's autoplay switch (on); colors follow the settings. */
+.preview-autoplay {
+    align-self: center;
+    position: relative;
+    width: 30px;
+    height: 18px;
+    margin-left: auto;
+    border-radius: 9px;
+    background: var(--ap-on, #fff);
+}
+.preview-autoplay span {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ap-knob, #000);
 }
 .preview-controls {
     height: 48px;
