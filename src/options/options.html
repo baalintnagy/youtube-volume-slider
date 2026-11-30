@@ -50,6 +50,7 @@
                         </svg>
                     </div>
                     <span class="preview-time">1:23 / 4:56</span>
+                    <span class="preview-autoplay" aria-hidden="true"><span></span></span>
                 </div>
             </div>
         </section>
@@ -353,6 +354,65 @@
                         Ramps volume changes over a few milliseconds so dragging never clicks or
                         crackles. 0 = instant.
                     </p>
+                </section>
+
+                <section class="card">
+                    <div class="card-head">
+                        <h2>YouTube player</h2>
+                    </div>
+                    <p class="help">
+                        Optionally restyle YouTube's own controls. This also keeps them from being
+                        darkened by Chrome's experimental Auto Dark Mode.
+                    </p>
+                    <label class="switch">
+                        <input type="checkbox" data-path="seekBar.enabled" />
+                        <span class="knob"></span>
+                        <span class="switch-label">Restyle the time slider</span>
+                    </label>
+                    <div class="colors" data-when="seekBar.enabled">
+                        <label class="color"
+                            ><input type="color" data-path="seekBar.color" /><span
+                                >Played &amp; handle</span
+                            ></label
+                        >
+                        <label class="color"
+                            ><input type="color" data-path="seekBar.trackColor" /><span
+                                >Background</span
+                            ></label
+                        >
+                    </div>
+                    <label class="row" data-when="seekBar.enabled">
+                        <span>Background opacity</span>
+                        <input
+                            type="range"
+                            min="0"
+                            max="1"
+                            step="0.01"
+                            data-path="seekBar.trackOpacity"
+                        />
+                        <output
+                            data-out="seekBar.trackOpacity"
+                            data-scale="100"
+                            data-unit="%"
+                        ></output>
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox" data-path="autoplay.enabled" />
+                        <span class="knob"></span>
+                        <span class="switch-label">Restyle the autoplay switch</span>
+                    </label>
+                    <div class="colors" data-when="autoplay.enabled">
+                        <label class="color"
+                            ><input type="color" data-path="autoplay.onColor" /><span
+                                >On</span
+                            ></label
+                        >
+                        <label class="color"
+                            ><input type="color" data-path="autoplay.knobColor" /><span
+                                >Knob</span
+                            ></label
+                        >
+                    </div>
                 </section>
 
                 <section class="card">

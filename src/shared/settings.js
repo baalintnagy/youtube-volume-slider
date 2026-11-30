@@ -47,6 +47,18 @@
             keyStep: 5,
             smoothingMs: 60,
         },
+        // Optional restyling of YouTube's own player controls (off by default).
+        seekBar: {
+            enabled: false,
+            color: '#ff0000', // played part and handle
+            trackColor: '#a8a8a8', // unplayed background
+            trackOpacity: 0.65,
+        },
+        autoplay: {
+            enabled: false,
+            onColor: '#ff0000', // switch track while autoplay is on
+            knobColor: '#ffffff',
+        },
     });
 
     function preset(label, colors, shape) {
@@ -191,6 +203,27 @@
         };
     }
 
+    function sanitizeSeekBar(input) {
+        const b = section(input);
+        const d = DEFAULTS.seekBar;
+        return {
+            enabled: bool(b.enabled, d.enabled),
+            color: color(b.color, d.color),
+            trackColor: color(b.trackColor, d.trackColor),
+            trackOpacity: num(b.trackOpacity, 0, 1, d.trackOpacity),
+        };
+    }
+
+    function sanitizeAutoplay(input) {
+        const a = section(input);
+        const d = DEFAULTS.autoplay;
+        return {
+            enabled: bool(a.enabled, d.enabled),
+            onColor: color(a.onColor, d.onColor),
+            knobColor: color(a.knobColor, d.knobColor),
+        };
+    }
+
     function sanitize(input) {
         const s = section(input);
         return {
@@ -200,6 +233,8 @@
             maxVolume: num(s.maxVolume, 1, 100, DEFAULTS.maxVolume),
             appearance: sanitizeAppearance(s.appearance),
             behavior: sanitizeBehavior(s.behavior),
+            seekBar: sanitizeSeekBar(s.seekBar),
+            autoplay: sanitizeAutoplay(s.autoplay),
         };
     }
 
