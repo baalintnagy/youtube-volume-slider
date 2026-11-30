@@ -1,5 +1,13 @@
 /* Custom Volume Slider — slider styles (injected on YouTube and used by the options preview). */
 
+/* Opt out of Chrome's Auto Dark Mode (chrome://flags/#enable-force-dark),
+   which otherwise repaints the user's chosen colors (e.g. white) near-black. */
+.yvs-slider,
+.yvs-tooltip,
+.yvs-osd {
+    color-scheme: only light;
+}
+
 .yvs-host > .ytp-volume-panel,
 .yvs-host .ytp-volume-panel {
     display: none !important;
