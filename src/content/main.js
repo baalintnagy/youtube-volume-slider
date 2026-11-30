@@ -387,7 +387,38 @@
         });
     }
 
+    function rgba(hex, alpha) {
+        const [r, g, b] = F.hexToRgb(hex) || [0, 0, 0];
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    /* Restyles YouTube's own seek bar / autoplay switch (see player-theme.css). */
+    function applyPlayerTheme(s) {
+        const html = document.documentElement;
+        if (!html) {
+            return;
+        }
+        const seek = Boolean(s.enabled && s.seekBar?.enabled);
+        const autoplay = Boolean(s.enabled && s.autoplay?.enabled);
+        html.classList.toggle('yvs-seek-theme', seek);
+        html.classList.toggle('yvs-autoplay-theme', autoplay);
+        const vars = {
+            '--yvs-seek-color': seek ? s.seekBar.color : null,
+            '--yvs-seek-track': seek ? rgba(s.seekBar.trackColor, s.seekBar.trackOpacity) : null,
+            '--yvs-autoplay-on': autoplay ? s.autoplay.onColor : null,
+            '--yvs-autoplay-knob': autoplay ? s.autoplay.knobColor : null,
+        };
+        Object.entries(vars).forEach(([name, value]) => {
+            if (value) {
+                html.style.setProperty(name, value);
+            } else {
+                html.style.removeProperty(name);
+            }
+        });
+    }
+
     function applySettings(s) {
+        applyPlayerTheme(s);
         // Disable first, so YouTube gets back the loudness of the curve in use.
         if (!s.enabled && active) {
             stop();

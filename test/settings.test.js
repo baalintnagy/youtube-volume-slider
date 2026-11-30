@@ -48,6 +48,28 @@ test('sanitize is idempotent and JSON-small enough for chrome.storage.sync', () 
     assert.ok(JSON.stringify(s).length < 8000);
 });
 
+test('seek bar and autoplay restyling are off by default and sanitized', () => {
+    const d = S.sanitize(undefined);
+    assert.equal(d.seekBar.enabled, false);
+    assert.equal(d.autoplay.enabled, false);
+
+    const s = S.sanitize({
+        seekBar: { enabled: true, color: '#00FF00', trackColor: 'nope', trackOpacity: 7 },
+        autoplay: { enabled: 'yes', onColor: 'blue', knobColor: '#123456' },
+    });
+    assert.deepEqual(s.seekBar, {
+        enabled: true,
+        color: '#00ff00',
+        trackColor: S.DEFAULTS.seekBar.trackColor,
+        trackOpacity: 1,
+    });
+    assert.deepEqual(s.autoplay, {
+        enabled: false,
+        onColor: S.DEFAULTS.autoplay.onColor,
+        knobColor: '#123456',
+    });
+});
+
 test('presets only contain valid appearance keys', () => {
     for (const id of Object.keys(S.PRESETS)) {
         const merged = S.sanitize({ appearance: S.PRESETS[id].appearance });

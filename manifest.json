@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Custom Volume Slider for YouTube",
     "short_name": "Custom Volume",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "Replace YouTube's volume slider with a customizable one: size, colors, and logarithmic, power, Bézier or custom volume curves.",
     "minimum_chrome_version": "111",
     "icons": {
@@ -25,7 +25,7 @@
         {
             "matches": ["https://www.youtube.com/*", "https://www.youtube-nocookie.com/*"],
             "js": ["src/shared/settings.js", "src/content/bridge.js"],
-            "css": ["src/shared/slider.css"],
+            "css": ["src/shared/slider.css", "src/content/player-theme.css"],
             "run_at": "document_start",
             "all_frames": true
         },

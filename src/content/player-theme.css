@@ -1,0 +1,46 @@
+/*
+ * Optional restyling of YouTube's own player controls. Every rule is gated by
+ * a class on <html> that main.js sets only when the feature is enabled in the
+ * settings, so by default nothing here applies. Colors come from CSS
+ * variables main.js sets on <html>.
+ *
+ * Both features also opt the control out of Chrome's Auto Dark Mode
+ * (chrome://flags/#enable-force-dark), which otherwise darkens it.
+ */
+
+/* ---------------------------------------------------------------- seek bar */
+
+html.yvs-seek-theme .ytp-progress-bar-container {
+    color-scheme: only light;
+}
+
+/* Unplayed background of the bar (buffered/hover overlays stay YouTube's). */
+html.yvs-seek-theme .ytp-progress-list {
+    background: var(--yvs-seek-track) !important;
+}
+
+/* Ads keep YouTube's yellow bar so they stay recognizable. */
+html.yvs-seek-theme .html5-video-player:not(.ad-showing):not(.ad-interrupting) .ytp-play-progress {
+    background: var(--yvs-seek-color) !important;
+}
+
+html.yvs-seek-theme
+    .html5-video-player:not(.ad-showing):not(.ad-interrupting)
+    .ytp-scrubber-button {
+    background-color: var(--yvs-seek-color) !important;
+}
+
+/* ---------------------------------------------------------- autoplay switch */
+
+html.yvs-autoplay-theme .ytp-autonav-toggle {
+    color-scheme: only light;
+}
+
+html.yvs-autoplay-theme .ytp-autonav-toggle-button[aria-checked='true'] {
+    background-image: none !important;
+    background-color: var(--yvs-autoplay-on) !important;
+}
+
+html.yvs-autoplay-theme .ytp-autonav-toggle-button::after {
+    background-color: var(--yvs-autoplay-knob) !important;
+}
