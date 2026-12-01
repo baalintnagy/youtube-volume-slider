@@ -19,6 +19,13 @@
     vertical-align: top;
 }
 
+/* YouTube's pill layout adds right padding to the volume area while its own
+   slider is active (hover), which made the pill grow on hover. Ours is
+   always shown, so keep the resting padding. */
+.ytp-chrome-bottom.ytp-volume-slider-active .ytp-volume-area.yvs-host {
+    padding-right: 0 !important;
+}
+
 .yvs-slider {
     --yvs-p: 0;
     --yvs-width: 100px;
@@ -90,19 +97,27 @@
     height: var(--yvs-thumb);
     margin-left: calc(var(--yvs-thumb) / -2);
     margin-top: calc(var(--yvs-thumb) / -2);
+}
+
+/* The visible knob is a pseudo-element so hover scaling / muted filtering
+   don't also apply to the tooltip, which is a child of .yvs-thumb. */
+.yvs-thumb::before {
+    content: '';
+    position: absolute;
+    inset: 0;
     border-radius: 50%;
     background: var(--yvs-thumb-c);
     box-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
     transition: transform 0.12s ease;
 }
 
-.yvs-no-thumb .yvs-thumb {
+.yvs-no-thumb .yvs-thumb::before {
     background: transparent;
     box-shadow: none;
 }
 
-.yvs-slider:hover .yvs-thumb,
-.yvs-slider.yvs-dragging .yvs-thumb {
+.yvs-slider:hover .yvs-thumb::before,
+.yvs-slider.yvs-dragging .yvs-thumb::before {
     transform: scale(1.15);
 }
 
@@ -174,7 +189,7 @@
     opacity: 0.35;
 }
 
-.yvs-slider.yvs-muted .yvs-thumb {
+.yvs-slider.yvs-muted .yvs-thumb::before {
     filter: grayscale(1) brightness(0.75);
 }
 
