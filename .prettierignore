@@ -3,3 +3,5 @@ dist/
 store/
 icons/
 **/package-lock.json
+# Search Console verification files must keep their exact content.
+site/google*.html
