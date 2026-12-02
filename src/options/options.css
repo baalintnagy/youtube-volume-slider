@@ -126,7 +126,14 @@ code {
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: var(--ap-knob, #000);
+    display: grid;
+    place-items: center;
+    background: var(--ap-knob, #0f0f0f);
+}
+.preview-autoplay svg {
+    width: 9px;
+    height: 9px;
+    fill: var(--ap-icon, #fff);
 }
 .preview-controls {
     height: 48px;

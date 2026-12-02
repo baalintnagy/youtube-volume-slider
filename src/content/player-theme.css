@@ -43,4 +43,11 @@ html.yvs-autoplay-theme .ytp-autonav-toggle-button[aria-checked='true'] {
 
 html.yvs-autoplay-theme .ytp-autonav-toggle-button::after {
     background-color: var(--yvs-autoplay-knob) !important;
+    background-image: var(--yvs-autoplay-pause) !important;
+}
+
+/* YouTube's own symbols are fixed white/black SVGs that can vanish on the
+ * chosen knob color, so they are replaced by ones in the icon color. */
+html.yvs-autoplay-theme .ytp-autonav-toggle-button[aria-checked='true']::after {
+    background-image: var(--yvs-autoplay-play) !important;
 }
