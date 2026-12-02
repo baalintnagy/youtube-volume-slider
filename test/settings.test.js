@@ -71,6 +71,19 @@ test('seek bar and autoplay restyling are off by default and sanitized', () => {
     });
 });
 
+test('spinner restyling is off by default and sanitized', () => {
+    assert.deepEqual(S.sanitize(undefined).spinner, S.DEFAULTS.spinner);
+    assert.equal(S.DEFAULTS.spinner.enabled, false);
+    assert.deepEqual(S.sanitize({ spinner: { enabled: true, color: '#ABCDEF' } }).spinner, {
+        enabled: true,
+        color: '#abcdef',
+    });
+    assert.deepEqual(
+        S.sanitize({ spinner: { enabled: 1, color: 'red' } }).spinner,
+        S.DEFAULTS.spinner,
+    );
+});
+
 test('presets only contain valid appearance keys', () => {
     for (const id of Object.keys(S.PRESETS)) {
         const merged = S.sanitize({ appearance: S.PRESETS[id].appearance });

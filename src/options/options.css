@@ -95,6 +95,26 @@ code {
     align-items: center;
     justify-content: center;
 }
+.preview-video {
+    flex-direction: column;
+    gap: 10px;
+}
+/* Shown only while spinner restyling is on; same ring shape as YouTube's. */
+.preview-spinner {
+    display: block;
+    width: 28px;
+    height: 28px;
+    box-sizing: border-box;
+    border: 3px solid var(--spinner, #ddd);
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    animation: preview-spin 1s linear infinite;
+}
+@keyframes preview-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
 .preview-hint {
     color: rgba(255, 255, 255, 0.55);
     font-size: 13px;
