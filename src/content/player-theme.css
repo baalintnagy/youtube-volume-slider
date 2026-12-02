@@ -4,7 +4,7 @@
  * settings, so by default nothing here applies. Colors come from CSS
  * variables main.js sets on <html>.
  *
- * Both features also opt the control out of Chrome's Auto Dark Mode
+ * Each feature also opts its control out of Chrome's Auto Dark Mode
  * (chrome://flags/#enable-force-dark), which otherwise darkens it.
  */
 
@@ -50,4 +50,22 @@ html.yvs-autoplay-theme .ytp-autonav-toggle-button::after {
  * chosen knob color, so they are replaced by ones in the icon color. */
 html.yvs-autoplay-theme .ytp-autonav-toggle-button[aria-checked='true']::after {
     background-image: var(--yvs-autoplay-play) !important;
+}
+
+/* --------------------------------------------------------- loading spinner */
+
+/* The spinner is two half-rings: each colors its top border plus its outer
+ * side, the other sides stay transparent to form the gap. */
+html.yvs-spinner-theme .ytp-spinner {
+    color-scheme: only light;
+}
+
+html.yvs-spinner-theme .ytp-spinner .ytp-spinner-left .ytp-spinner-circle {
+    border-top-color: var(--yvs-spinner-color) !important;
+    border-left-color: var(--yvs-spinner-color) !important;
+}
+
+html.yvs-spinner-theme .ytp-spinner .ytp-spinner-right .ytp-spinner-circle {
+    border-top-color: var(--yvs-spinner-color) !important;
+    border-right-color: var(--yvs-spinner-color) !important;
 }
