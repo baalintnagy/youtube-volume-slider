@@ -217,6 +217,7 @@
             '--seek-track': seek.enabled ? `rgba(${trackRgb}, ${seek.trackOpacity})` : '',
             '--ap-on': settings.autoplay.enabled ? settings.autoplay.onColor : '',
             '--ap-knob': settings.autoplay.enabled ? settings.autoplay.knobColor : '',
+            '--ap-icon': settings.autoplay.enabled ? settings.autoplay.iconColor : '',
         };
         const style = $('.preview-player').style;
         Object.entries(vars).forEach(([name, value]) => style.setProperty(name, value));
