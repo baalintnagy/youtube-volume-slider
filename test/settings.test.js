@@ -67,6 +67,7 @@ test('seek bar and autoplay restyling are off by default and sanitized', () => {
         enabled: false,
         onColor: S.DEFAULTS.autoplay.onColor,
         knobColor: '#123456',
+        iconColor: S.DEFAULTS.autoplay.iconColor,
     });
 });
 

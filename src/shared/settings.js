@@ -58,6 +58,7 @@
             enabled: false,
             onColor: '#ff0000', // switch track while autoplay is on
             knobColor: '#ffffff',
+            iconColor: '#000000', // play/pause symbol on the knob
         },
     });
 
@@ -221,6 +222,7 @@
             enabled: bool(a.enabled, d.enabled),
             onColor: color(a.onColor, d.onColor),
             knobColor: color(a.knobColor, d.knobColor),
+            iconColor: color(a.iconColor, d.iconColor),
         };
     }
 
