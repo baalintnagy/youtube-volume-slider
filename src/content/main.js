@@ -404,7 +404,7 @@
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     }
 
-    /* Restyles YouTube's own seek bar / autoplay switch (see player-theme.css). */
+    /* Restyles YouTube's own seek bar / autoplay switch / spinner (see player-theme.css). */
     function applyPlayerTheme(s) {
         const html = document.documentElement;
         if (!html) {
@@ -413,7 +413,9 @@
         const seek = Boolean(s.enabled && s.seekBar?.enabled);
         const autoplay = Boolean(s.enabled && s.autoplay?.enabled);
         html.classList.toggle('yvs-seek-theme', seek);
+        const spinner = Boolean(s.enabled && s.spinner?.enabled);
         html.classList.toggle('yvs-autoplay-theme', autoplay);
+        html.classList.toggle('yvs-spinner-theme', spinner);
         const vars = {
             '--yvs-seek-color': seek ? s.seekBar.color : null,
             '--yvs-seek-track': seek ? rgba(s.seekBar.trackColor, s.seekBar.trackOpacity) : null,
@@ -425,6 +427,7 @@
             '--yvs-autoplay-pause': autoplay
                 ? iconUrl(AUTOPLAY_ICONS.pause, s.autoplay.iconColor)
                 : null,
+            '--yvs-spinner-color': spinner ? s.spinner.color : null,
         };
         Object.entries(vars).forEach(([name, value]) => {
             if (value) {

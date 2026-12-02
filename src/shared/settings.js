@@ -60,6 +60,10 @@
             knobColor: '#ffffff',
             iconColor: '#000000', // play/pause symbol on the knob
         },
+        spinner: {
+            enabled: false,
+            color: '#ff0000', // loading spinner arc
+        },
     });
 
     function preset(label, colors, shape) {
@@ -226,6 +230,15 @@
         };
     }
 
+    function sanitizeSpinner(input) {
+        const sp = section(input);
+        const d = DEFAULTS.spinner;
+        return {
+            enabled: bool(sp.enabled, d.enabled),
+            color: color(sp.color, d.color),
+        };
+    }
+
     function sanitize(input) {
         const s = section(input);
         return {
@@ -237,6 +250,7 @@
             behavior: sanitizeBehavior(s.behavior),
             seekBar: sanitizeSeekBar(s.seekBar),
             autoplay: sanitizeAutoplay(s.autoplay),
+            spinner: sanitizeSpinner(s.spinner),
         };
     }
 

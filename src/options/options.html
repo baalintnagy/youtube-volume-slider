@@ -30,6 +30,11 @@
         <section class="preview-wrap" aria-label="Live preview">
             <div class="preview-player">
                 <div class="preview-video">
+                    <span
+                        class="preview-spinner"
+                        aria-hidden="true"
+                        data-when="spinner.enabled"
+                    ></span>
                     <span class="preview-hint"
                         >Live preview — drag, scroll or use the arrow keys</span
                     >
@@ -421,6 +426,18 @@
                         <label class="color"
                             ><input type="color" data-path="autoplay.iconColor" /><span
                                 >Icon</span
+                            ></label
+                        >
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" data-path="spinner.enabled" />
+                        <span class="knob"></span>
+                        <span class="switch-label">Restyle the loading spinner</span>
+                    </label>
+                    <div class="colors" data-when="spinner.enabled">
+                        <label class="color"
+                            ><input type="color" data-path="spinner.color" /><span
+                                >Spinner</span
                             ></label
                         >
                     </div>
