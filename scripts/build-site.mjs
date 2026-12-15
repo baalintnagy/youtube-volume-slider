@@ -18,7 +18,12 @@ const OUT = path.join(ROOT, 'dist', 'site');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
 
 const repoUrl = process.env.SITE_REPO_URL || 'https://github.com/baalintnagy/youtube-volume-slider';
-const siteUrl = process.env.SITE_URL || 'https://baalintnagy.github.io/youtube-volume-slider/';
+const siteUrl = new URL(
+    (process.env.SITE_URL || 'https://baalintnagy.github.io/youtube-volume-slider/').replace(
+        /\/?$/,
+        '/',
+    ),
+).href;
 const extensionId = (process.env.CWS_EXTENSION_ID || 'ppcbpogpoimbggkgilmoggobihmbcfbo').trim();
 if (!/^[a-p]{32}$/.test(extensionId)) {
     console.error(`CWS_EXTENSION_ID is not a valid extension ID: ${extensionId}`);
@@ -84,6 +89,19 @@ const vars = {
     siteUrl: escapeHtml(siteUrl),
     installUrl: `https://chromewebstore.google.com/detail/custom-volume-slider-for/${extensionId}`,
     content: markdown(fs.readFileSync(path.join(ROOT, 'PRIVACY.md'), 'utf8')),
+    structuredData: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: manifest.name,
+        description: manifest.description,
+        url: siteUrl,
+        applicationCategory: 'BrowserApplication',
+        operatingSystem: 'Chrome',
+        softwareVersion: manifest.version,
+        image: new URL('images/promo-marquee-1400x560.png', siteUrl).href,
+        downloadUrl: `https://chromewebstore.google.com/detail/custom-volume-slider-for/${extensionId}`,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    }).replace(/</g, '\\u003c'),
 };
 
 function render(template, file) {
@@ -132,5 +150,10 @@ for (const name of fs.readdirSync(OUT).filter((n) => n.endsWith('.html'))) {
 }
 
 // GitHub Pages: serve files as-is, without Jekyll processing.
+const sitemapUrls = [siteUrl, new URL('privacy.html', siteUrl).href];
+fs.writeFileSync(
+    path.join(OUT, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join('\n')}\n</urlset>\n`,
+);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log(`Built ${path.relative(ROOT, OUT)} (install link: ${vars.installUrl})`);
