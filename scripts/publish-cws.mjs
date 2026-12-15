@@ -26,7 +26,7 @@ function fail(message) {
 
 function readConfig(argv, env) {
     const zip = argv.find((a) => !a.startsWith('--'));
-    if (!zip || !fs.existsSync(zip)) {
+    if (!argv.includes('--status-only') && (!zip || !fs.existsSync(zip))) {
         fail(`Package not found: ${zip ?? '(no path given)'}`);
     }
     const missing = REQUIRED_ENV.filter((name) => !env[name]);
@@ -35,6 +35,7 @@ function readConfig(argv, env) {
     }
     return {
         zip,
+        statusOnly: argv.includes('--status-only'),
         uploadOnly: argv.includes('--upload-only'),
         clientId: env.CWS_CLIENT_ID,
         clientSecret: env.CWS_CLIENT_SECRET,
@@ -124,6 +125,16 @@ async function publish(config, headers) {
 
 const config = readConfig(process.argv.slice(2), process.env);
 const headers = { Authorization: `Bearer ${await accessToken(config)}` };
+if (config.statusOnly) {
+    console.log(
+        JSON.stringify(
+            await request(`${API}/v2/${config.itemPath}:fetchStatus`, { headers }, 'Status check'),
+            null,
+            2,
+        ),
+    );
+    process.exit(0);
+}
 await upload(config, headers);
 if (config.uploadOnly) {
     console.log('Upload only: not submitted for review.');

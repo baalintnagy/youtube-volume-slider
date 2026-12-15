@@ -128,9 +128,9 @@ One-time setup:
 3. In the GitHub repository, create an environment named `chrome-web-store`
    (optionally with required reviewers, so each release waits for your approval)
    and add:
-    - secrets `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, and
-      `CWS_PUBLISHER_ID` (Developer Dashboard > Publisher > Settings);
-    - variable `CWS_EXTENSION_ID` (the item's 32-character ID).
+    - secrets `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`;
+    - variables `CWS_PUBLISHER_ID` (Developer Dashboard > Publisher > Settings) and
+      `CWS_EXTENSION_ID` (the item's 32-character ID).
 
 To release:
 
@@ -159,11 +159,11 @@ One-time setup: in the repository, go to **Settings → Pages** and set **Source
 **GitHub Actions**. The site is then served at
 `https://baalintnagy.github.io/youtube-volume-slider/`.
 
-Until the store item exists, the main button links to the latest GitHub release.
-Once you have the item ID, add it as a **repository** variable `CWS_EXTENSION_ID`
-(Settings → Secrets and variables → Actions → Variables) and rerun the Pages workflow;
-the button then says **Add to Chrome** and links to the store page. A variable that
-only exists in the `chrome-web-store` environment isn't visible to the Pages job.
+The **Install** buttons link to the Chrome Web Store listing. The item ID defaults to
+`ppcbpogpoimbggkgilmoggobihmbcfbo`; to point them elsewhere, set a **repository**
+variable `CWS_EXTENSION_ID` (Settings → Secrets and variables → Actions → Variables)
+and rerun the Pages workflow. A variable that only exists in the `chrome-web-store`
+environment isn't visible to the Pages job.
 
 To preview locally:
 
@@ -178,3 +178,7 @@ python -m http.server 8765 --directory dist/site
 ## License
 
 MIT. This project is not affiliated with YouTube or Google.
+
+Use manual CI dispatch to upload a built package; disable `publish` to skip
+submission for review. Validate credentials without changing the store item with
+`node scripts/publish-cws.mjs --status-only` and the same CWS environment settings.
