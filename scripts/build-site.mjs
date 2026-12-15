@@ -6,8 +6,7 @@
 // store/ and icons/.
 //
 // Optional environment:
-//   CWS_EXTENSION_ID   when set, the main button links to the Chrome Web Store item;
-//                      otherwise it links to the GitHub releases page.
+//   CWS_EXTENSION_ID   overrides the Chrome Web Store item the install buttons link to.
 //   SITE_REPO_URL      overrides the repository URL (defaults to the GitHub repo).
 //   SITE_URL           overrides the public site URL, used for absolute og:image links.
 import fs from 'node:fs';
@@ -20,8 +19,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'u
 
 const repoUrl = process.env.SITE_REPO_URL || 'https://github.com/baalintnagy/youtube-volume-slider';
 const siteUrl = process.env.SITE_URL || 'https://baalintnagy.github.io/youtube-volume-slider/';
-const extensionId = (process.env.CWS_EXTENSION_ID || '').trim();
-if (extensionId && !/^[a-p]{32}$/.test(extensionId)) {
+const extensionId = (process.env.CWS_EXTENSION_ID || 'ppcbpogpoimbggkgilmoggobihmbcfbo').trim();
+if (!/^[a-p]{32}$/.test(extensionId)) {
     console.error(`CWS_EXTENSION_ID is not a valid extension ID: ${extensionId}`);
     process.exit(1);
 }
@@ -83,10 +82,7 @@ const vars = {
     version: escapeHtml(manifest.version),
     repoUrl: escapeHtml(repoUrl),
     siteUrl: escapeHtml(siteUrl),
-    installUrl: extensionId
-        ? `https://chromewebstore.google.com/detail/${extensionId}`
-        : escapeHtml(`${repoUrl}/releases/latest`),
-    installLabel: extensionId ? 'Add to Chrome' : 'Download the latest release',
+    installUrl: `https://chromewebstore.google.com/detail/custom-volume-slider-for/${extensionId}`,
     content: markdown(fs.readFileSync(path.join(ROOT, 'PRIVACY.md'), 'utf8')),
 };
 

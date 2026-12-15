@@ -69,31 +69,70 @@ img {
     flex-wrap: wrap;
     margin: 28px 0 14px;
 }
-.btn {
-    display: inline-block;
-    padding: 11px 22px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    color: var(--text);
-    text-decoration: none;
-    font-weight: 600;
-    background: var(--card);
-}
-.btn:hover {
-    border-color: var(--muted);
-}
-.btn.primary {
-    border: 0;
+.btn-install {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 32px 16px 26px;
+    border-radius: 14px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: #fff;
+    text-decoration: none;
+    text-align: left;
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+        0 10px 30px rgba(255, 90, 78, 0.45),
+        0 0 70px rgba(255, 90, 78, 0.25);
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        filter 0.15s ease;
 }
-.btn.primary:hover {
+.btn-install:hover {
+    transform: translateY(-2px);
     filter: brightness(1.08);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.18) inset,
+        0 14px 40px rgba(255, 90, 78, 0.6),
+        0 0 90px rgba(255, 90, 78, 0.35);
+}
+.btn-install:active {
+    transform: translateY(0);
+}
+.btn-install:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+.btn-icon {
+    flex: none;
+    width: 28px;
+    height: 28px;
+}
+.btn-install-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+.btn-install-label {
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+}
+.btn-install-sub {
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0.9;
 }
 .meta {
     color: var(--muted);
     font-size: 13px;
     margin: 0;
+}
+.meta a {
+    color: var(--muted);
+}
+.meta a:hover {
+    color: var(--text);
 }
 
 /* ---------- sections ---------- */
@@ -115,6 +154,19 @@ h3 {
     border-radius: 12px;
     border: 1px solid var(--line);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.cta {
+    max-width: 760px;
+    text-align: center;
+    padding: 44px 24px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 90, 78, 0.35);
+    background:
+        radial-gradient(70% 100% at 50% 0%, rgba(255, 90, 78, 0.2), transparent 75%), var(--card);
+}
+.cta p {
+    color: var(--muted);
+    margin: 0 0 24px;
 }
 .problem,
 .privacy-note {

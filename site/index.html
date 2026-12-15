@@ -21,10 +21,29 @@
                     slider you can shape and style yourself.
                 </p>
                 <div class="actions">
-                    <a class="btn primary" href="{{installUrl}}">{{installLabel}}</a>
-                    <a class="btn" href="{{repoUrl}}">View on GitHub</a>
+                    <a class="btn-install" href="{{installUrl}}">
+                        <svg
+                            class="btn-icon"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                fill="currentColor"
+                                d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2H5Z"
+                            />
+                        </svg>
+                        <span class="btn-install-text">
+                            <span class="btn-install-label">Add to Chrome</span>
+                            <span class="btn-install-sub">Free on the Chrome Web Store</span>
+                        </span>
+                    </a>
                 </div>
-                <p class="meta">Version {{version}} · Free and open source · No data collection</p>
+                <p class="meta">
+                    Version {{version}} · <a href="{{repoUrl}}">Open source on GitHub</a> · No data
+                    collection
+                </p>
             </div>
         </header>
 
@@ -116,6 +135,29 @@
                 </figure>
             </section>
 
+            <section class="wrap cta">
+                <h2>Get a slider that matches your ears</h2>
+                <p>Install in one click. Works on YouTube and embedded players.</p>
+                <a class="btn-install" href="{{installUrl}}">
+                    <svg
+                        class="btn-icon"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            fill="currentColor"
+                            d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2H5Z"
+                        />
+                    </svg>
+                    <span class="btn-install-text">
+                        <span class="btn-install-label">Add to Chrome</span>
+                        <span class="btn-install-sub">Free on the Chrome Web Store</span>
+                    </span>
+                </a>
+            </section>
+
             <section class="wrap privacy-note">
                 <h2>Private by design</h2>
                 <p>
@@ -126,6 +168,7 @@
         </main>
 
         <footer class="wrap footer">
+            <a href="{{installUrl}}">Chrome Web Store</a>
             <a href="privacy.html">Privacy policy</a>
             <a href="{{repoUrl}}">Source code</a>
             <a href="{{repoUrl}}/issues">Report an issue</a>
