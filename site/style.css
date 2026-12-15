@@ -136,7 +136,7 @@ img {
 }
 
 /* ---------- sections ---------- */
-section {
+section.wrap {
     margin-top: 56px;
 }
 h2 {
@@ -177,6 +177,10 @@ h3 {
 .privacy-note p {
     color: var(--muted);
     margin: 0;
+}
+.problem p + p,
+.privacy-note p + p {
+    margin-top: 16px;
 }
 
 .features {
