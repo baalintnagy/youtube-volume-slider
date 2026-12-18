@@ -109,7 +109,7 @@
     const LABELS = ['none', 'position', 'output', 'db'];
     const CURVES = ['logarithmic', 'power', 'linear', 'bezier', 'custom'];
 
-    /* ------------------------------------------------------------ validators */
+    // Validators
 
     function num(v, min, max, def) {
         const n = Number(v);
@@ -254,7 +254,7 @@
         };
     }
 
-    /* --------------------------------------------------------------- storage */
+    // Storage
 
     /* chrome.storage when running as an extension, otherwise localStorage
      * (used for the standalone preview / tests). */

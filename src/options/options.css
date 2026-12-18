@@ -78,7 +78,8 @@ code {
     opacity: 1;
 }
 
-/* ---- preview ---- */
+/* Preview */
+
 .preview-wrap {
     max-width: 1180px;
     margin: 0 auto 18px;
@@ -183,7 +184,8 @@ code {
         sans-serif;
 }
 
-/* ---- layout ---- */
+/* Layout */
+
 .grid {
     max-width: 1180px;
     margin: 0 auto;

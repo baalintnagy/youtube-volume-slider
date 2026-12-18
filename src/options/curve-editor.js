@@ -88,7 +88,7 @@
             this.draw();
         }
 
-        /* --------------------------------------------------- coordinate mapping */
+        // Coordinate mapping
 
         get plotW() {
             return this.w - PAD.l - PAD.r;
@@ -149,7 +149,7 @@
             return this.cfg.type === 'bezier' && this.scale === 'linear';
         }
 
-        /* --------------------------------------------------------------- drawing */
+        // Drawing
 
         draw() {
             if (!this.cfg || !this.w) {
@@ -331,7 +331,7 @@
             ctx.stroke();
         }
 
-        /* ----------------------------------------------------------- interaction */
+        // Interaction
 
         _local(e) {
             const r = this.canvas.getBoundingClientRect();

@@ -8,7 +8,7 @@
  * (chrome://flags/#enable-force-dark), which otherwise darkens it.
  */
 
-/* ---------------------------------------------------------------- seek bar */
+/* Seek bar */
 
 html.yvs-seek-theme .ytp-progress-bar-container {
     color-scheme: only light;
@@ -30,7 +30,7 @@ html.yvs-seek-theme
     background-color: var(--yvs-seek-color) !important;
 }
 
-/* ---------------------------------------------------------- autoplay switch */
+/* Autoplay switch */
 
 html.yvs-autoplay-theme .ytp-autonav-toggle {
     color-scheme: only light;
@@ -52,7 +52,7 @@ html.yvs-autoplay-theme .ytp-autonav-toggle-button[aria-checked='true']::after {
     background-image: var(--yvs-autoplay-play) !important;
 }
 
-/* --------------------------------------------------------- loading spinner */
+/* Loading spinner */
 
 /* The spinner is two half-rings: each colors its top border plus its outer
  * side, the other sides stay transparent to form the gap. */

@@ -19,7 +19,7 @@
     let savedTimer = 0;
     let lastSavedJson = '';
 
-    /* ---------------------------------------------------------- path helpers */
+    // Path helpers
 
     function getPath(obj, path) {
         return path.split('.').reduce((o, k) => o?.[k], obj);
@@ -31,7 +31,7 @@
         keys.reduce((o, k) => o[k], obj)[last] = value;
     }
 
-    /* ---------------------------------------------------------------- saving */
+    // Saving
 
     function showSavedBadge() {
         const badge = $('#saved');
@@ -58,7 +58,7 @@
         saveTimer = setTimeout(persist, SAVE_DELAY_MS);
     }
 
-    /* ---------------------------------------------------------- form binding */
+    // Form binding
 
     function readInput(el) {
         if (el.type === 'checkbox') {
@@ -102,7 +102,7 @@
         });
     }
 
-    /* ------------------------------------------------------------ curve type */
+    // Curve type
 
     function buildCurveSegment() {
         const seg = $('#curveSeg');
@@ -140,7 +140,7 @@
         });
     }
 
-    /* --------------------------------------------------------------- presets */
+    // Presets
 
     function presetButton(preset) {
         const button = document.createElement('button');
@@ -165,7 +165,7 @@
         $('#presets').append(...Object.values(S.PRESETS).map(presetButton));
     }
 
-    /* --------------------------------------------------------------- preview */
+    // Preview
 
     function gain(p) {
         return C.makeCurve(settings.curve)(p) * (settings.maxVolume / 100);
@@ -190,7 +190,7 @@
     });
     $('#previewHost').appendChild(slider.el);
 
-    /* ---------------------------------------------------------------- editor */
+    // Editor
 
     const editor = new window.YVS_CurveEditor($('#curveCanvas'), {
         onChange: (curve) => {
@@ -206,7 +206,7 @@
         },
     });
 
-    /* ---------------------------------------------------------------- render */
+    // Render
 
     /* Shows the YouTube-control colors in the preview; unset = YouTube's look. */
     function renderPlayerPreview() {
@@ -248,7 +248,7 @@
         updateReadout();
     }
 
-    /* ---------------------------------------------------------------- backup */
+    // Backup
 
     function exportSettings() {
         const json = JSON.stringify(settings, null, 2);
@@ -288,7 +288,7 @@
         $('#resetBtn').addEventListener('click', resetSettings);
     }
 
-    /* ------------------------------------------------------------------ init */
+    // Init
 
     function onStoredSettings(s) {
         const json = JSON.stringify(s);

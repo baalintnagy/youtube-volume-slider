@@ -16,7 +16,8 @@ if (manifest.version !== pkg.version) {
     process.exit(1);
 }
 
-/* ---------- collect files ---------- */
+// Collect files
+
 const INCLUDE = [
     'manifest.json',
     'src',
@@ -39,7 +40,8 @@ function walk(rel) {
 }
 INCLUDE.forEach(walk);
 
-/* ---------- sanity: every file referenced by the manifest exists ---------- */
+// Sanity: every file referenced by the manifest exists
+
 const referenced = new Set();
 const add = (p) => p && referenced.add(p);
 Object.values(manifest.icons || {}).forEach(add);
@@ -70,7 +72,8 @@ for (const f of files.filter((f) => f.endsWith('.html'))) {
     }
 }
 
-/* ---------- zip ---------- */
+// Zip
+
 const CRC_TABLE = new Uint32Array(256).map((_, n) => {
     let c = n;
     for (let k = 0; k < 8; k++) {
@@ -142,9 +145,8 @@ const outDir = path.join(ROOT, 'dist');
 fs.mkdirSync(outDir, { recursive: true });
 const out = path.join(outDir, `${pkg.name}-${manifest.version}.zip`);
 fs.writeFileSync(out, Buffer.concat([...chunks, centralBuf, end]));
-console.log(
-    `Built ${path.relative(ROOT, out)} (${files.length} files, ${(fs.statSync(out).size / 1024).toFixed(1)} KB)`,
-);
+const sizeKb = (fs.statSync(out).size / 1024).toFixed(1);
+console.log(`Built ${path.relative(ROOT, out)} (${files.length} files, ${sizeKb} KB)`);
 files.forEach((f) => console.log(`  ${f}`));
 
 // Unpacked copy for "Load unpacked" in chrome://extensions (local development).

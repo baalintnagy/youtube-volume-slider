@@ -36,6 +36,7 @@
                 "src/shared/format.js",
                 "src/shared/slider.js",
                 "src/content/gain.js",
+                "src/content/player-theme.js",
                 "src/content/main.js"
             ],
             "run_at": "document_start",

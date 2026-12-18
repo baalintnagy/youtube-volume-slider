@@ -33,7 +33,12 @@ if (!/^[a-p]{32}$/.test(extensionId)) {
 const escapeHtml = (s) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/* ---------- minimal Markdown (headings, paragraphs, lists, inline marks) ---------- */
+// Minimal Markdown (headings, paragraphs, lists, inline marks)
+//
+// Deliberately hand-written instead of a Markdown library: it only renders PRIVACY.md,
+// which uses this small subset, and keeps the build free of runtime dependencies.
+// Extend it (or switch to a maintained library) if PRIVACY.md needs more syntax.
+
 function inline(text) {
     return escapeHtml(text)
         .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -80,7 +85,8 @@ function markdown(src) {
     return html.join('\n');
 }
 
-/* ---------- render ---------- */
+// Render
+
 const vars = {
     name: escapeHtml(manifest.name),
     description: escapeHtml(manifest.description),
@@ -149,11 +155,22 @@ for (const name of fs.readdirSync(OUT).filter((n) => n.endsWith('.html'))) {
     }
 }
 
-// GitHub Pages: serve files as-is, without Jekyll processing.
-const sitemapUrls = [siteUrl, new URL('privacy.html', siteUrl).href];
+function sitemap(urls) {
+    const entries = urls.map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join('\n');
+    return [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        entries,
+        '</urlset>',
+        '',
+    ].join('\n');
+}
+
 fs.writeFileSync(
     path.join(OUT, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join('\n')}\n</urlset>\n`,
+    sitemap([siteUrl, new URL('privacy.html', siteUrl).href]),
 );
+
+// GitHub Pages: serve files as-is, without Jekyll processing.
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log(`Built ${path.relative(ROOT, OUT)} (install link: ${vars.installUrl})`);
