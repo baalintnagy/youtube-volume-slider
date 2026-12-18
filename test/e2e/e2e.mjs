@@ -37,9 +37,9 @@ async function check(name, fn) {
         await fn();
         results.push(['ok', name]);
         console.log('ok   ', name);
-    } catch (e) {
+    } catch (error) {
         results.push(['FAIL', name]);
-        console.log('FAIL ', name, '\n      ', e.message.split('\n').join('\n       '));
+        console.log('FAIL ', name, '\n      ', error.message.split('\n').join('\n       '));
     }
 }
 

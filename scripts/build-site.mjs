@@ -30,8 +30,8 @@ if (!/^[a-p]{32}$/.test(extensionId)) {
     process.exit(1);
 }
 
-const escapeHtml = (s) =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const escapeHtml = (s) => s.replace(/[&<>"]/g, (char) => HTML_ENTITIES[char]);
 
 // Minimal Markdown (headings, paragraphs, lists, inline marks)
 //
