@@ -55,6 +55,13 @@
                         </svg>
                     </div>
                     <span class="preview-time">1:23 / 4:56</span>
+                    <span class="preview-repeat" aria-hidden="true" data-when="repeat.enabled"
+                        ><span
+                            ><svg viewBox="0 0 24 24">
+                                <path
+                                    d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"
+                                /></svg></span
+                    ></span>
                     <span class="preview-autoplay" aria-hidden="true"
                         ><span
                             ><svg viewBox="0 0 36 36">
@@ -373,8 +380,8 @@
                     </div>
                     <p class="help">
                         Optionally recolor YouTube's own controls, which also keeps Chrome's Auto
-                        Dark Mode from darkening them. These rely on YouTube's player markup, so a
-                        YouTube update can break them.
+                        Dark Mode from darkening them, or add a repeat switch next to autoplay.
+                        These rely on YouTube's player markup, so a YouTube update can break them.
                     </p>
                     <label class="switch">
                         <input type="checkbox" data-path="seekBar.enabled" />
@@ -426,6 +433,26 @@
                         >
                         <label class="color"
                             ><input type="color" data-path="autoplay.iconColor" /><span
+                                >Icon</span
+                            ></label
+                        >
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" data-path="repeat.enabled" />
+                        <span class="knob"></span>
+                        <span class="switch-label">Add a repeat switch</span>
+                    </label>
+                    <div class="colors" data-when="repeat.enabled">
+                        <label class="color"
+                            ><input type="color" data-path="repeat.onColor" /><span>On</span></label
+                        >
+                        <label class="color"
+                            ><input type="color" data-path="repeat.knobColor" /><span
+                                >Knob</span
+                            ></label
+                        >
+                        <label class="color"
+                            ><input type="color" data-path="repeat.iconColor" /><span
                                 >Icon</span
                             ></label
                         >

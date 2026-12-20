@@ -71,6 +71,21 @@ test('seek bar and autoplay restyling are off by default and sanitized', () => {
     });
 });
 
+test('repeat switch is off by default and sanitized', () => {
+    assert.deepEqual(S.sanitize(undefined).repeat, S.DEFAULTS.repeat);
+    assert.equal(S.DEFAULTS.repeat.enabled, false);
+    assert.deepEqual(
+        S.sanitize({ repeat: { enabled: true, onColor: '#00FF00', iconColor: 'red' } }).repeat,
+        {
+            enabled: true,
+            onColor: '#00ff00',
+            knobColor: S.DEFAULTS.repeat.knobColor,
+            iconColor: S.DEFAULTS.repeat.iconColor,
+        },
+    );
+    assert.deepEqual(S.sanitize({ repeat: 'on' }).repeat, S.DEFAULTS.repeat);
+});
+
 test('spinner restyling is off by default and sanitized', () => {
     assert.deepEqual(S.sanitize(undefined).spinner, S.DEFAULTS.spinner);
     assert.equal(S.DEFAULTS.spinner.enabled, false);

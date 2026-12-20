@@ -43,6 +43,13 @@
         emit();
     };
     pl.isMuted = () => muted;
+    // YouTube's loop API drives video.loop, which also backs its "Loop" context-menu item.
+    window.loopApiCalls = 0;
+    pl.setLoopVideo = (on) => {
+        window.loopApiCalls++;
+        video.loop = on;
+    };
+    pl.getLoopVideo = () => video.loop;
     window.ytKeyHits = 0;
     // YouTube's own shortcut handler (should be pre-empted by the extension).
     document.addEventListener('keydown', (e) => {

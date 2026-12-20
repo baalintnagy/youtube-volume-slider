@@ -236,6 +236,69 @@ await check('custom + bézier curves via settings', async () => {
     }
 });
 
+const sendRepeat = (repeat) =>
+    page.evaluate((repeat) => {
+        const s = JSON.parse(JSON.stringify(window.mockSettings));
+        s.repeat = { ...s.repeat, ...repeat };
+        window.mockSend({ settings: s });
+    }, repeat);
+const repeatState = () =>
+    page.evaluate(() => {
+        const sw = document.querySelector('.yvs-repeat-button');
+        return {
+            present: Boolean(sw),
+            beforeAutoplay: sw?.nextElementSibling?.id === 'autonav',
+            checked: sw?.getAttribute('aria-checked'),
+            loop: document.querySelector('video').loop,
+            track: sw && getComputedStyle(sw.querySelector('.yvs-repeat-track')).backgroundColor,
+            trackSize: sw && sw.querySelector('.yvs-repeat-track').getBoundingClientRect().width,
+            knob: sw && getComputedStyle(sw.querySelector('.yvs-repeat-knob')).backgroundColor,
+            symbol: sw && getComputedStyle(sw.querySelector('.yvs-repeat-knob')).backgroundImage,
+            apiCalls: window.loopApiCalls,
+        };
+    });
+
+await check('repeat switch: off by default, added next to autoplay when enabled', async () => {
+    assert.equal((await repeatState()).present, false, 'absent by default');
+    await sendRepeat({ enabled: true, onColor: '#00ff00' });
+    const s = await repeatState();
+    assert.ok(s.present && s.beforeAutoplay, 'inserted before the autoplay switch');
+    assert.equal(s.trackSize, 30, "visible despite YouTube button styles, autoplay's size");
+    assert.equal(s.knob, 'rgb(0, 255, 0)', 'off: knob in the on color, as YouTube does');
+    assert.match(s.symbol, /^url\("data:image\/svg\+xml/, 'repeat symbol drawn on the knob');
+    assert.equal(s.checked, 'false');
+    assert.equal(s.loop, false);
+});
+
+await check('repeat switch: clicking toggles looping in its own color', async () => {
+    await page.click('.yvs-repeat-button');
+    await page.waitForTimeout(300); // track color transition
+    let s = await repeatState();
+    assert.equal(s.loop, true, 'video loops');
+    assert.equal(s.apiCalls, 1, "through YouTube's loop API");
+    assert.equal(s.checked, 'true');
+    assert.equal(s.track, 'rgb(0, 255, 0)', 'on color');
+    assert.equal(s.knob, 'rgb(0, 0, 0)', 'knob color');
+    await page.click('.yvs-repeat-button');
+    s = await repeatState();
+    assert.equal(s.loop, false);
+    assert.equal(s.checked, 'false');
+});
+
+await check('repeat switch: follows loop changes made by YouTube (context menu)', async () => {
+    await page.evaluate(() => (document.querySelector('video').loop = true));
+    await page.waitForTimeout(50);
+    assert.equal((await repeatState()).checked, 'true');
+    await page.evaluate(() => (document.querySelector('video').loop = false));
+    await page.waitForTimeout(50);
+    assert.equal((await repeatState()).checked, 'false');
+});
+
+await check('repeat switch: removed when turned off in the settings', async () => {
+    await sendRepeat({ enabled: false });
+    assert.equal((await repeatState()).present, false);
+});
+
 await check(
     'disabling restores YouTube slider at the same loudness, re-enabling takes over again',
     async () => {

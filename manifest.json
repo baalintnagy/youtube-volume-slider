@@ -25,7 +25,11 @@
         {
             "matches": ["https://www.youtube.com/*", "https://www.youtube-nocookie.com/*"],
             "js": ["src/shared/settings.js", "src/content/bridge.js"],
-            "css": ["src/shared/slider.css", "src/content/player-theme.css"],
+            "css": [
+                "src/shared/slider.css",
+                "src/content/player-theme.css",
+                "src/content/repeat-switch.css"
+            ],
             "run_at": "document_start",
             "all_frames": true
         },
@@ -37,6 +41,7 @@
                 "src/shared/slider.js",
                 "src/content/gain.js",
                 "src/content/player-theme.js",
+                "src/content/repeat-switch.js",
                 "src/content/main.js"
             ],
             "run_at": "document_start",

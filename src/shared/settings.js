@@ -60,6 +60,14 @@
             knobColor: '#ffffff',
             iconColor: '#000000', // play/pause symbol on the knob
         },
+        // Adds a repeat switch, which YouTube's player bar lacks. Defaults match YouTube's own
+        // autoplay switch; while off, the knob and icon swap to the on and knob colors, as there.
+        repeat: {
+            enabled: false,
+            onColor: '#ffffff', // switch track while repeat is on
+            knobColor: '#000000',
+            iconColor: '#ffffff', // repeat symbol on the knob
+        },
         spinner: {
             enabled: false,
             color: '#ff0000', // loading spinner arc
@@ -219,14 +227,14 @@
         };
     }
 
-    function sanitizeAutoplay(input) {
-        const a = section(input);
-        const d = DEFAULTS.autoplay;
+    /* Autoplay restyling and the repeat switch share one shape. */
+    function sanitizeSwitch(input, defaults) {
+        const sw = section(input);
         return {
-            enabled: bool(a.enabled, d.enabled),
-            onColor: color(a.onColor, d.onColor),
-            knobColor: color(a.knobColor, d.knobColor),
-            iconColor: color(a.iconColor, d.iconColor),
+            enabled: bool(sw.enabled, defaults.enabled),
+            onColor: color(sw.onColor, defaults.onColor),
+            knobColor: color(sw.knobColor, defaults.knobColor),
+            iconColor: color(sw.iconColor, defaults.iconColor),
         };
     }
 
@@ -249,7 +257,8 @@
             appearance: sanitizeAppearance(s.appearance),
             behavior: sanitizeBehavior(s.behavior),
             seekBar: sanitizeSeekBar(s.seekBar),
-            autoplay: sanitizeAutoplay(s.autoplay),
+            autoplay: sanitizeSwitch(s.autoplay, DEFAULTS.autoplay),
+            repeat: sanitizeSwitch(s.repeat, DEFAULTS.repeat),
             spinner: sanitizeSpinner(s.spinner),
         };
     }

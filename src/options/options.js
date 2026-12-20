@@ -219,6 +219,9 @@
             '--ap-knob': settings.autoplay.enabled ? settings.autoplay.knobColor : '',
             '--ap-icon': settings.autoplay.enabled ? settings.autoplay.iconColor : '',
             '--spinner': settings.spinner.enabled ? settings.spinner.color : '',
+            '--rp-on': settings.repeat.onColor,
+            '--rp-knob': settings.repeat.knobColor,
+            '--rp-icon': settings.repeat.iconColor,
         };
         const style = $('.preview-player').style;
         Object.entries(vars).forEach(([name, value]) => style.setProperty(name, value));

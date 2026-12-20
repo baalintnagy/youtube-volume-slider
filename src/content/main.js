@@ -16,7 +16,8 @@
     const Slider = window.YVS_Slider;
     const VolumeGain = window.YVS_VolumeGain;
     const PlayerTheme = window.YVS_PlayerTheme;
-    if (!C || !F || !Slider || !VolumeGain || !PlayerTheme) {
+    const RepeatSwitch = window.YVS_RepeatSwitch;
+    if (!C || !F || !Slider || !VolumeGain || !PlayerTheme || !RepeatSwitch) {
         return;
     }
 
@@ -149,10 +150,18 @@
         if (!ps.slider || !ps.slider.el.isConnected || ps.area !== area) {
             mountSlider(pl, ps, area);
         }
+        syncRepeatSwitch(pl, ps);
     }
 
     function createPlayerState(pl) {
-        const ps = { area: null, slider: null, osd: null, osdTimer: 0, adoptedAt: 0 };
+        const ps = {
+            area: null,
+            slider: null,
+            repeat: null,
+            osd: null,
+            osdTimer: 0,
+            adoptedAt: 0,
+        };
         ps.adoptedAt = performance.now();
         ps.listener = (e) => onPlayerVolume(pl, ps, e);
         players.set(pl, ps);
@@ -180,6 +189,7 @@
             safe(() => pl.setVolume(g > 0 ? Math.max(1, Math.round(g * 100)) : 0));
         }
         ps.slider?.destroy();
+        ps.repeat?.destroy();
         ps.osd?.remove();
         clearTimeout(ps.osdTimer);
         ps.area?.classList.remove('yvs-host');
@@ -235,6 +245,31 @@
         ps.area = area;
         ps.slider = slider;
         slider.setMuted(pl.querySelector('video')?.muted);
+    }
+
+    // Repeat switch
+
+    /* Next to YouTube's autoplay switch, or first in the right-hand controls without one. */
+    function insertRepeatSwitch(pl, switchEl) {
+        const autoplay = pl.querySelector('.ytp-autonav-toggle-button')?.closest('.ytp-button');
+        if (autoplay?.parentNode) {
+            autoplay.parentNode.insertBefore(switchEl, autoplay);
+            return;
+        }
+        pl.querySelector('.ytp-right-controls')?.prepend(switchEl);
+    }
+
+    function syncRepeatSwitch(pl, ps) {
+        if (!settings.repeat?.enabled) {
+            ps.repeat?.destroy();
+            ps.repeat = null;
+            return;
+        }
+        ps.repeat ??= new RepeatSwitch(pl);
+        ps.repeat.attach(pl.querySelector('video'));
+        if (!ps.repeat.el.isConnected) {
+            insertRepeatSwitch(pl, ps.repeat.el);
+        }
     }
 
     function showOsd(pl, ps) {
@@ -381,10 +416,11 @@
         );
     }
 
-    function refreshSliders() {
-        players.forEach((ps) => {
+    function refreshPlayers() {
+        players.forEach((ps, pl) => {
             ps.slider?.setAppearance(settings.appearance);
             ps.slider?.refreshText();
+            syncRepeatSwitch(pl, ps);
         });
     }
 
@@ -405,7 +441,7 @@
         if (!active) {
             return;
         }
-        refreshSliders();
+        refreshPlayers();
         if (position !== null) {
             gain.setTarget(gainFn(position), false);
         }

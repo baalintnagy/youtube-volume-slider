@@ -1,0 +1,59 @@
+/*
+ * The repeat switch added to YouTube's player bar (repeat-switch.js). Sizes, off-state track and
+ * timing copy YouTube's own autoplay switch (modern player); colors and symbols come from CSS
+ * variables player-theme.js sets on <html>. While off, the knob takes the on color and the
+ * symbol the knob color, as YouTube's switch does. Opted out of Chrome's Auto Dark Mode like
+ * the other player controls.
+ */
+
+/* As specific as YouTube's `.ytp-chrome-controls .ytp-button` (display: inline-block) plus one,
+ * so the switch's own layout wins. */
+.html5-video-player .ytp-chrome-controls .yvs-repeat-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: top;
+    color-scheme: only light;
+    cursor: pointer;
+}
+
+/* Block-level so it keeps its size even if YouTube's display rules win after an update. */
+.yvs-repeat-track {
+    display: block;
+    flex: none;
+    margin: 0 auto;
+    position: relative;
+    width: 30px;
+    height: 18px;
+    border-radius: 9px;
+    background-color: var(
+        --yt-sys-color-baseline--overlay-button-secondary,
+        rgba(255, 255, 255, 0.1)
+    );
+    transition: background-color 0.08s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.yvs-repeat-button[aria-checked='true'] .yvs-repeat-track {
+    background-color: var(--yvs-repeat-on, #fff);
+}
+
+.yvs-repeat-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    background-color: var(--yvs-repeat-on, #fff);
+    background-image: var(--yvs-repeat-icon-off);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 10px 10px;
+    transition: transform 0.2s cubic-bezier(0.05, 0, 0, 1);
+}
+
+.yvs-repeat-button[aria-checked='true'] .yvs-repeat-knob {
+    background-color: var(--yvs-repeat-knob, #000);
+    background-image: var(--yvs-repeat-icon-on);
+    transform: translateX(13px);
+}

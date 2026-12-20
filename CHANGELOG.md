@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Experimental: an optional repeat switch in the player bar, next to autoplay, with its own on, knob and icon colors. It follows the "Loop" item in YouTube's right-click menu.
+
 ## 1.0.0 — 2026-11-14
 
 - First release.

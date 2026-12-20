@@ -130,8 +130,9 @@ code {
     height: 100%;
     background: var(--seek, linear-gradient(90deg, #f03 80%, #ff2791));
 }
-/* Mirrors YouTube's autoplay switch (on); colors follow the settings. */
-.preview-autoplay {
+/* Mirror YouTube's autoplay switch and the added repeat switch (both on). */
+.preview-autoplay,
+.preview-repeat {
     align-self: center;
     position: relative;
     width: 30px;
@@ -140,7 +141,15 @@ code {
     border-radius: 9px;
     background: var(--ap-on, #fff);
 }
-.preview-autoplay span {
+.preview-repeat {
+    margin-right: 18px; /* track gap of the two 48px player buttons */
+    background: var(--rp-on);
+}
+.preview-repeat + .preview-autoplay {
+    margin-left: 0;
+}
+.preview-autoplay span,
+.preview-repeat span {
     position: absolute;
     top: 2px;
     right: 2px;
@@ -155,6 +164,14 @@ code {
     width: 9px;
     height: 9px;
     fill: var(--ap-icon, #fff);
+}
+.preview-repeat span {
+    background: var(--rp-knob);
+}
+.preview-repeat svg {
+    width: 10px;
+    height: 10px;
+    fill: var(--rp-icon);
 }
 .preview-controls {
     height: 48px;

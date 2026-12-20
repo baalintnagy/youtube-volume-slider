@@ -7,6 +7,7 @@
         <title>Mock YouTube player</title>
         <link rel="icon" href="data:," />
         <link rel="stylesheet" href="../../src/shared/slider.css" />
+        <link rel="stylesheet" href="../../src/content/repeat-switch.css" />
         <style>
             body {
                 margin: 0;
@@ -33,9 +34,12 @@
                 height: 48px;
             }
             .ytp-chrome-controls {
+                display: flex;
+                justify-content: space-between;
                 height: 48px;
             }
-            .ytp-left-controls {
+            .ytp-left-controls,
+            .ytp-right-controls {
                 display: flex;
                 height: 100%;
             }
@@ -46,6 +50,10 @@
                 border: 0;
                 color: #fff;
                 padding: 0;
+            }
+            /* As in YouTube's player CSS, which outranks a single-class rule. */
+            .ytp-chrome-controls .ytp-button {
+                display: inline-block;
             }
             .ytp-volume-area {
                 display: inline-block;
@@ -78,6 +86,14 @@
                         </span>
                         <div class="ytp-time-display">1:23 / 4:56</div>
                     </div>
+                    <div class="ytp-right-controls">
+                        <button class="ytp-button" id="autonav">
+                            <div class="ytp-autonav-toggle-button-container">
+                                <div class="ytp-autonav-toggle-button" aria-checked="true"></div>
+                            </div>
+                        </button>
+                        <button class="ytp-fullscreen-button ytp-button">⛶</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -89,6 +105,7 @@
         <script src="../../src/shared/slider.js"></script>
         <script src="../../src/content/gain.js"></script>
         <script src="../../src/content/player-theme.js"></script>
+        <script src="../../src/content/repeat-switch.js"></script>
         <script src="../../src/content/main.js"></script>
     </body>
 </html>

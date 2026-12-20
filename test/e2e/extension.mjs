@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 let html = fs.readFileSync(path.join(ROOT, 'test/e2e/mock-youtube.html'), 'utf8');
 html = html
-    .replace(/<link rel="stylesheet"[^>]*>/, '')
+    .replace(/<link rel="stylesheet"[^>]*>\n?/g, '')
     .replace(/<script src="\.\.\/\.\.\/src[^>]*><\/script>\n?/g, '')
     .replace(/<script src="mock-bridge.js"><\/script>\n?/, '')
     .replace(
