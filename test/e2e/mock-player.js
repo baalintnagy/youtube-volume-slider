@@ -3,6 +3,7 @@
     const pl = document.getElementById('movie_player');
     const video = pl.querySelector('video');
     const listeners = [];
+    const castListeners = { onVideoProgress: new Set(), onStateChange: new Set() };
     let vol = Number(localStorage.getItem('mockYtVol') || 60);
     let muted = false;
     window.mockNorm = 0.8; // loudness normalization factor
@@ -16,9 +17,14 @@
             listeners.push(fn);
             return;
         }
+        if (castListeners[type]) {
+            castListeners[type].add(fn);
+            return;
+        }
         return domAdd(type, fn, opt);
     };
     pl.removeEventListener = function (type, fn) {
+        castListeners[type]?.delete(fn);
         const i = listeners.indexOf(fn);
         if (i >= 0) {
             listeners.splice(i, 1);
@@ -47,9 +53,36 @@
     window.loopApiCalls = 0;
     pl.setLoopVideo = (on) => {
         window.loopApiCalls++;
-        video.loop = on;
+        if (cast.on) {
+            cast.loop = on;
+        } else {
+            video.loop = on;
+        }
     };
-    pl.getLoopVideo = () => video.loop;
+    // While casting, YouTube keeps the loop state itself and the page's <video> is left alone.
+    const cast = {
+        on: false,
+        loop: false,
+        state: 1,
+        current: 0,
+        duration: 100,
+        allowSeeking: true,
+    };
+    window.castSeeks = [];
+    window.mockCast = (change) => {
+        Object.assign(cast, change);
+        const type = 'state' in change ? 'onStateChange' : 'onVideoProgress';
+        castListeners[type].forEach((fn) =>
+            fn(type === 'onStateChange' ? cast.state : cast.current),
+        );
+    };
+    pl.getOption = (module, option) =>
+        module === 'remote' && option === 'casting' ? cast.on : undefined;
+    pl.getPlayerState = () => cast.state;
+    pl.getProgressState = () => ({ ...cast });
+    pl.getVideoData = () => ({ isLive: false });
+    pl.seekTo = (seconds, allowSeekAhead) => window.castSeeks.push([seconds, allowSeekAhead]);
+    pl.getLoopVideo = () => (cast.on ? cast.loop : video.loop);
     window.ytKeyHits = 0;
     // YouTube's own shortcut handler (should be pre-empted by the extension).
     document.addEventListener('keydown', (e) => {

@@ -2,11 +2,14 @@
  * Page-world repeat switch for YouTube's player bar, which has none (YouTube only offers "Loop"
  * in the player's right-click menu). It toggles looping through the player API, so YouTube's
  * own loop state and menu stay in step, and it mirrors the video's `loop` property, which
- * YouTube keeps in sync. Built with DOM APIs only (YouTube enforces Trusted Types).
+ * YouTube keeps in sync. While casting, CastRepeat (cast-repeat.js) does the looping and YouTube's
+ * loop state is read from the player API instead. Built with DOM APIs only (YouTube enforces
+ * Trusted Types).
  */
 (function (root) {
     'use strict';
 
+    const CastRepeat = root.YVS_CastRepeat;
     const SWALLOWED_EVENTS = ['mousedown', 'mouseup', 'click', 'dblclick'];
 
     function createButton() {
@@ -31,6 +34,7 @@
         constructor(player) {
             this.player = player;
             this.video = null;
+            this._shown = null; // state the button displays
             this.el = createButton();
             this._observer = new MutationObserver(() => this._sync());
             this.el.addEventListener('click', () => this.toggle());
@@ -38,6 +42,7 @@
             SWALLOWED_EVENTS.forEach((type) => {
                 this.el.addEventListener(type, (e) => e.stopPropagation());
             });
+            this._cast = new CastRepeat(player, () => this._sync());
             this._sync();
         }
 
@@ -55,14 +60,11 @@
         }
 
         toggle() {
-            if (!this.video) {
-                return;
-            }
-            const on = !this.video.loop;
+            const on = !this._isOn();
             // Setting `video.loop` alone would leave YouTube's own state and menu out of step.
             if (typeof this.player.setLoopVideo === 'function') {
                 this.player.setLoopVideo(on);
-            } else {
+            } else if (this.video) {
                 this.video.loop = on;
             }
             this._sync();
@@ -70,13 +72,22 @@
 
         destroy() {
             this._observer.disconnect();
+            this._cast.destroy();
             this.player = null;
             this.video = null;
             this.el.remove();
         }
 
+        _isOn() {
+            return this._cast.isCasting() ? this._cast.isLooping() : Boolean(this.video?.loop);
+        }
+
         _sync() {
-            const on = Boolean(this.video?.loop);
+            const on = this._isOn();
+            if (on === this._shown) {
+                return;
+            }
+            this._shown = on;
             this.el.setAttribute('aria-checked', String(on));
             this.el.title = on ? 'Repeat is on' : 'Repeat is off';
         }

@@ -41,6 +41,7 @@
                 "src/shared/slider.js",
                 "src/content/gain.js",
                 "src/content/player-theme.js",
+                "src/content/cast-repeat.js",
                 "src/content/repeat-switch.js",
                 "src/content/main.js"
             ],

@@ -294,6 +294,54 @@ await check('repeat switch: follows loop changes made by YouTube (context menu)'
     assert.equal((await repeatState()).checked, 'false');
 });
 
+// Applies cast changes in order, then waits long enough for a due restart to happen.
+const castSeeksAfter = async (...changes) => {
+    await page.evaluate((changes) => {
+        window.castSeeks.length = 0;
+        changes.forEach(window.mockCast);
+    }, changes);
+    await page.waitForTimeout(400);
+    return page.evaluate(() => window.castSeeks);
+};
+const RESTART = [[0, true]];
+const COOLDOWN_MS = 3100;
+
+await check('repeat switch: while casting, restarts the video on the device', async () => {
+    const nearEnd = { current: 98.4 };
+    assert.deepEqual(await castSeeksAfter({ on: true }, nearEnd), [], 'not while repeat is off');
+    await page.click('.yvs-repeat-button');
+    const s = await repeatState();
+    assert.equal(s.checked, 'true', "shows YouTube's loop state");
+    assert.equal(s.loop, false, "not the page's <video>");
+
+    assert.deepEqual(await castSeeksAfter({ current: 50 }), [], 'not mid-video');
+    assert.deepEqual(
+        await castSeeksAfter({ ...nearEnd, allowSeeking: false }),
+        [],
+        'not during an ad',
+    );
+    assert.deepEqual(
+        await castSeeksAfter({ allowSeeking: true, ...nearEnd }, { state: 2 }),
+        [],
+        'not when paused',
+    );
+    // The position is reported once; the restart must come from the extension's own timer.
+    assert.deepEqual(await castSeeksAfter({ state: 1 }, nearEnd), RESTART, 'near the end');
+    assert.deepEqual(await castSeeksAfter(nearEnd), [], 'once, despite a stale position');
+
+    await page.waitForTimeout(COOLDOWN_MS);
+    assert.deepEqual(await castSeeksAfter({ state: 0 }), RESTART, 'when the end was missed');
+});
+
+await check('repeat switch: stops restarting when repeat or casting ends', async () => {
+    await page.waitForTimeout(COOLDOWN_MS);
+    await page.click('.yvs-repeat-button');
+    assert.equal((await repeatState()).checked, 'false');
+    assert.deepEqual(await castSeeksAfter({ state: 1 }, { current: 99 }), []);
+    assert.deepEqual(await castSeeksAfter({ loop: true, on: false, current: 99 }), []);
+    assert.equal((await repeatState()).checked, 'false', "follows the page's <video> again");
+});
+
 await check('repeat switch: removed when turned off in the settings', async () => {
     await sendRepeat({ enabled: false });
     assert.equal((await repeatState()).present, false);
