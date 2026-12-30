@@ -41,8 +41,12 @@
             player.addEventListener('onStateChange', this._onState);
         }
 
+        static isCasting(player) {
+            return player.getOption?.('remote', 'casting') === true;
+        }
+
         isCasting() {
-            return this.player.getOption?.('remote', 'casting') === true;
+            return CastRepeat.isCasting(this.player);
         }
 
         /** YouTube's loop state, which the page's <video> need not reflect while casting. */

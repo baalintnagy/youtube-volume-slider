@@ -347,6 +347,55 @@ await check('repeat switch: removed when turned off in the settings', async () =
     assert.equal((await repeatState()).present, false);
 });
 
+const volumeControls = () =>
+    page.evaluate(() => ({
+        slider: Boolean(document.querySelector('.yvs-slider')),
+        youTubePanel: getComputedStyle(document.querySelector('.ytp-volume-panel')).display,
+        castVolumes: window.castVolumes,
+    }));
+const setEnabled = (enabled) =>
+    page.evaluate(
+        (enabled) => window.mockSend({ settings: { ...window.mockSettings, enabled } }),
+        enabled,
+    );
+
+await check("casting: the TV's volume is left to YouTube", async () => {
+    await page.waitForSelector('.yvs-slider');
+    const before = await state();
+    await page.evaluate(() => {
+        window.castVolumes.length = 0;
+        window.mockCast({ on: true, state: 1 });
+        // As YouTube does on connecting: it adopts the device's volume.
+        document.getElementById('movie_player').setVolume(30);
+    });
+    await page.waitForTimeout(300);
+    let c = await volumeControls();
+    assert.deepEqual(c.castVolumes, [30], 'not pushed to 100');
+    assert.equal(c.slider, false);
+    assert.notEqual(c.youTubePanel, 'none', "YouTube's own slider is back");
+
+    await page.focus('#movie_player');
+    await page.keyboard.press('ArrowUp');
+    await page.waitForTimeout(300);
+    c = await volumeControls();
+    assert.deepEqual(c.castVolumes, [30, 35], "YouTube's shortcut reaches the TV");
+
+    await setEnabled(false);
+    await setEnabled(true);
+    await page.waitForTimeout(300);
+    c = await volumeControls();
+    assert.deepEqual(c.castVolumes, [30, 35], 'turning the extension off and on changes nothing');
+
+    await page.evaluate(() => window.mockCast({ on: false, state: 1 }));
+    await page.waitForSelector('.yvs-slider');
+    await page.waitForTimeout(300); // volume ramp
+    const after = await state();
+    assert.equal(after.ytVol, 100, 'pinned again');
+    near(after.p, before.p, 1e-9, 'same slider position as before casting');
+    near(after.native, before.native, 1e-6, 'same loudness as before casting');
+    assert.deepEqual((await volumeControls()).castVolumes, [30, 35]);
+});
+
 await check(
     'disabling restores YouTube slider at the same loudness, re-enabling takes over again',
     async () => {

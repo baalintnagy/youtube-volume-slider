@@ -32,7 +32,7 @@ You can also set a **maximum output** cap, and turn any curve into editable cust
 - YouTube's loudness normalization still works.
 - New `<video>` elements are patched synchronously, from a MutationObserver microtask, before they can make a sound. Ads and video changes don't cause volume jumps.
 
-**Controls.** You can drag or click the slider, use the mouse wheel over it (with smooth trackpad support), and use the arrow keys, Home and End when it has focus. ↑/↓ in the player move _this_ slider and show an on‑screen volume readout. The mute button and the M key keep working, and moving the slider unmutes.
+**Controls.** You can drag or click the slider, use the mouse wheel over it (with smooth trackpad support), and use the arrow keys, Home and End when it has focus. ↑/↓ in the player move _this_ slider and show an on‑screen volume readout. The mute button and the M key keep working, and moving the slider unmutes. While casting, YouTube's own slider comes back, because it controls the TV's volume.
 
 **YouTube player (experimental).** Optional extras for YouTube's own player, all off by default. They rely on YouTube's player markup, so a YouTube update can break them:
 

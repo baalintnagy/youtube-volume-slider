@@ -4,6 +4,14 @@
     const video = pl.querySelector('video');
     const listeners = [];
     const castListeners = { onVideoProgress: new Set(), onStateChange: new Set() };
+    const cast = {
+        on: false,
+        loop: false,
+        state: 1,
+        current: 0,
+        duration: 100,
+        allowSeeking: true,
+    };
     let vol = Number(localStorage.getItem('mockYtVol') || 60);
     let muted = false;
     window.mockNorm = 0.8; // loudness normalization factor
@@ -31,8 +39,13 @@
         }
     };
     const emit = () => listeners.forEach((f) => f({ volume: vol, muted }));
+    // While casting, YouTube forwards every volume change to the device.
+    window.castVolumes = [];
     pl.setVolume = (v) => {
         vol = Math.max(0, Math.min(100, Math.round(v)));
+        if (cast.on) {
+            window.castVolumes.push(vol);
+        }
         localStorage.setItem('mockYtVol', vol);
         apply();
         emit();
@@ -60,14 +73,6 @@
         }
     };
     // While casting, YouTube keeps the loop state itself and the page's <video> is left alone.
-    const cast = {
-        on: false,
-        loop: false,
-        state: 1,
-        current: 0,
-        duration: 100,
-        allowSeeking: true,
-    };
     window.castSeeks = [];
     window.mockCast = (change) => {
         Object.assign(cast, change);

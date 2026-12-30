@@ -2,6 +2,8 @@
  * Page-world content script: replaces YouTube's volume slider and applies the
  * selected volume curve. YouTube's own volume is pinned at 100; the audible
  * gain is applied per <video> element by VolumeGain (see gain.js).
+ * While casting, YouTube sends its volume to the device, so YouTube gets its slider back and
+ * its volume is left alone.
  */
 (function () {
     'use strict';
@@ -16,8 +18,9 @@
     const Slider = window.YVS_Slider;
     const VolumeGain = window.YVS_VolumeGain;
     const PlayerTheme = window.YVS_PlayerTheme;
+    const CastRepeat = window.YVS_CastRepeat;
     const RepeatSwitch = window.YVS_RepeatSwitch;
-    if (!C || !F || !Slider || !VolumeGain || !PlayerTheme || !RepeatSwitch) {
+    if (!C || !F || !Slider || !VolumeGain || !PlayerTheme || !CastRepeat || !RepeatSwitch) {
         return;
     }
 
@@ -130,7 +133,14 @@
         return typeof pl.setVolume === 'function' && typeof pl.getVolume === 'function';
     }
 
+    function isCasting(pl) {
+        return safe(() => CastRepeat.isCasting(pl), false);
+    }
+
     function pinYouTubeVolume(pl) {
+        if (isCasting(pl)) {
+            return; // it would set the device to full volume
+        }
         safe(() => {
             if (pl.getVolume() !== 100) {
                 pl.setVolume(100);
@@ -147,7 +157,10 @@
         if (!ps) {
             ps = createPlayerState(pl);
         }
-        if (!ps.slider || !ps.slider.el.isConnected || ps.area !== area) {
+        if (isCasting(pl)) {
+            unmountSlider(ps);
+        } else if (!ps.slider || !ps.slider.el.isConnected || ps.area !== area) {
+            takeOverVolume(pl, ps);
             mountSlider(pl, ps, area);
         }
         syncRepeatSwitch(pl, ps);
@@ -162,10 +175,17 @@
             osdTimer: 0,
             adoptedAt: 0,
         };
-        ps.adoptedAt = performance.now();
         ps.listener = (e) => onPlayerVolume(pl, ps, e);
         players.set(pl, ps);
         safe(() => pl.addEventListener('onVolumeChange', ps.listener));
+        // Casting starts and ends with a state change.
+        safe(() => pl.addEventListener('onStateChange', scheduleScan));
+        pl.querySelectorAll('video').forEach((v) => gain.track(v));
+        return ps;
+    }
+
+    function takeOverVolume(pl, ps) {
+        ps.adoptedAt = performance.now();
         if (position === null) {
             // First run: start where YouTube's own slider was, at the same loudness.
             const ytVolume = Number(safe(() => pl.getVolume(), 100)) || 0;
@@ -173,8 +193,6 @@
             savePosition();
         }
         pinYouTubeVolume(pl);
-        pl.querySelectorAll('video').forEach((v) => gain.track(v));
-        return ps;
     }
 
     function releasePlayer(pl, restoreVolume) {
@@ -183,21 +201,25 @@
             return;
         }
         safe(() => pl.removeEventListener('onVolumeChange', ps.listener));
-        if (restoreVolume && position !== null) {
+        safe(() => pl.removeEventListener('onStateChange', scheduleScan));
+        if (restoreVolume && position !== null && !isCasting(pl)) {
             // Hand YouTube back the loudness of the curve in use.
             const g = gainFn(position);
             safe(() => pl.setVolume(g > 0 ? Math.max(1, Math.round(g * 100)) : 0));
         }
-        ps.slider?.destroy();
+        unmountSlider(ps);
         ps.repeat?.destroy();
         ps.osd?.remove();
         clearTimeout(ps.osdTimer);
-        ps.area?.classList.remove('yvs-host');
         players.delete(pl);
     }
 
     function onPlayerVolume(pl, ps, e) {
         if (!active) {
+            return;
+        }
+        if (isCasting(pl) || !ps.slider) {
+            scheduleScan(); // the device's volume, not a change to ours
             return;
         }
         const volume = typeof e?.volume === 'number' ? e.volume : safe(() => pl.getVolume(), 100);
@@ -226,6 +248,14 @@
         } else {
             area.appendChild(sliderEl);
         }
+    }
+
+    /* Shows YouTube's own volume slider again. */
+    function unmountSlider(ps) {
+        ps.slider?.destroy();
+        ps.slider = null;
+        ps.area?.classList.remove('yvs-host');
+        ps.area = null;
     }
 
     function mountSlider(pl, ps, area) {
@@ -322,8 +352,8 @@
             return; // text input, or the slider handles its own keys
         }
         const pl = playerForKey(target);
-        if (!pl || position === null) {
-            return;
+        if (!pl || position === null || isCasting(pl)) {
+            return; // while casting, YouTube's own shortcut changes the device's volume
         }
         e.preventDefault();
         e.stopImmediatePropagation();
