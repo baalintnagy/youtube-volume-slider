@@ -63,10 +63,12 @@ const state = () =>
         return {
             native,
             yt: v.volume,
-            ytVol: document.getElementById('movie_player').getVolume(),
+            ytVol: document.querySelector('.html5-video-player').getVolume(),
             aria: s && Number(s.getAttribute('aria-valuenow')),
             p: s && Number(getComputedStyle(s).getPropertyValue('--yvs-p')),
-            panelDisplay: getComputedStyle(document.querySelector('.ytp-volume-panel')).display,
+            panelDisplay: getComputedStyle(
+                document.querySelector('.ytp-volume-panel, .ytdVolumeControlsSliderContainer'),
+            ).display,
             muted: v.muted,
             mutedClass: s && s.classList.contains('yvs-muted'),
             saved: window.savedPositions.slice(-1)[0],
@@ -440,6 +442,48 @@ await check('new <video> elements are patched before they can play', async () =>
     });
     assert.equal(r.own, true);
     assert.ok(r.native < 1, `already attenuated: ${r.native}`);
+});
+
+// Moves the mock player into YouTube's Shorts layout, whose volume control is outside the player.
+const enterShorts = () =>
+    page.evaluate(() => {
+        const el = (tag, className) => Object.assign(document.createElement(tag), { className });
+        const pl = document.getElementById('movie_player');
+        pl.querySelector('.ytp-volume-area').remove();
+        pl.id = 'shorts-player';
+        const item = el('ytd-reel-video-renderer', '');
+        pl.replaceWith(item);
+        const area = el('div', 'ytdVolumeControlsVolumeControlsContainer');
+        const panel = el('div', 'ytdVolumeControlsSliderContainer');
+        area.append(el('button', 'ytdVolumeControlsMuteIconButton'), panel);
+        item.append(pl, area);
+    });
+
+await check('Shorts: the slider and curve replace the volume control', async () => {
+    await open('pos=0.5');
+    await enterShorts();
+    await page.waitForSelector('.ytdVolumeControlsVolumeControlsContainer > .yvs-slider');
+    const panel = await page.evaluate(
+        () => getComputedStyle(document.querySelector('.ytdVolumeControlsSliderContainer')).display,
+    );
+    assert.equal(panel, 'none', "YouTube's slider is hidden");
+    await page.focus('.yvs-slider');
+    await page.keyboard.press('End');
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(300);
+    const s = await state();
+    assert.equal(s.ytVol, 100);
+    near(s.native, 0.8 * (await gainAt(s.p, LOG40)), 1e-6, 'curve applied');
+
+    await sendRepeat({ enabled: true });
+    assert.equal((await repeatState()).present, false, 'no repeat switch');
+});
+
+await check('Shorts: arrow keys in the player are left to YouTube', async () => {
+    await page.focus('#shorts-player');
+    const hits = await page.evaluate(() => window.ytKeyHits);
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => window.ytKeyHits), hits + 1);
 });
 
 await check('no page errors (Trusted Types enforced)', async () => {

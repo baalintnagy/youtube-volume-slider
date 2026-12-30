@@ -26,6 +26,10 @@
 
     const { clamp01 } = C;
     const PLAYER = '.html5-video-player';
+    const SHORTS_PLAYER = '#shorts-player';
+    const SHORTS_ITEM = 'ytd-reel-video-renderer, ytd-shorts';
+    const SHORTS_VOLUME_AREA = '.ytdVolumeControlsVolumeControlsContainer';
+    const VOLUME_PANEL = '.ytp-volume-panel, .ytdVolumeControlsSliderContainer';
     const SCAN_DELAY_MS = 120;
     const SAFETY_SCAN_MS = 2500;
     const OSD_MS = 900;
@@ -137,6 +141,17 @@
         return safe(() => CastRepeat.isCasting(pl), false);
     }
 
+    function isShorts(pl) {
+        return pl.matches(SHORTS_PLAYER);
+    }
+
+    /* Shorts keep their volume control next to the player instead of inside it. */
+    function volumeAreaOf(pl) {
+        return isShorts(pl)
+            ? pl.closest(SHORTS_ITEM)?.querySelector(SHORTS_VOLUME_AREA)
+            : pl.querySelector('.ytp-volume-area');
+    }
+
     function pinYouTubeVolume(pl) {
         if (isCasting(pl)) {
             return; // it would set the device to full volume
@@ -149,7 +164,7 @@
     }
 
     function adoptPlayer(pl) {
-        const area = pl.querySelector('.ytp-volume-area');
+        const area = volumeAreaOf(pl);
         if (!area || !isPlayerReady(pl)) {
             return;
         }
@@ -239,7 +254,7 @@
     }
 
     function insertSlider(area, sliderEl) {
-        const panel = area.querySelector('.ytp-volume-panel');
+        const panel = area.querySelector(VOLUME_PANEL);
         const mute = area.querySelector('.ytp-mute-button');
         if (panel?.parentNode === area) {
             area.insertBefore(sliderEl, panel);
@@ -270,7 +285,7 @@
         slider.setAppearance(settings.appearance);
         slider.setValue(position ?? 1);
         insertSlider(area, slider.el);
-        slider.setTooltipHost(pl.querySelector('.ytp-chrome-bottom') || pl);
+        slider.setTooltipHost(isShorts(pl) ? area : pl.querySelector('.ytp-chrome-bottom') || pl);
         area.classList.add('yvs-host');
         ps.area = area;
         ps.slider = slider;
@@ -290,7 +305,8 @@
     }
 
     function syncRepeatSwitch(pl, ps) {
-        if (!settings.repeat?.enabled) {
+        // Shorts always loop and have no player bar for the switch.
+        if (!settings.repeat?.enabled || isShorts(pl)) {
             ps.repeat?.destroy();
             ps.repeat = null;
             return;
@@ -352,8 +368,10 @@
             return; // text input, or the slider handles its own keys
         }
         const pl = playerForKey(target);
-        if (!pl || position === null || isCasting(pl)) {
-            return; // while casting, YouTube's own shortcut changes the device's volume
+        // While casting, YouTube's own shortcut changes the device's volume. In Shorts, the arrow
+        // keys move between videos.
+        if (!pl || position === null || isCasting(pl) || isShorts(pl)) {
+            return;
         }
         e.preventDefault();
         e.stopImmediatePropagation();

@@ -19,6 +19,29 @@
     vertical-align: top;
 }
 
+/* Shorts: the volume pill grows to fit the slider, in both of YouTube's layouts. */
+.yvs-host > .ytdVolumeControlsSliderContainer {
+    display: none !important;
+}
+
+.ytdVolumeControlsVolumeControlsContainer.yvs-host {
+    flex-direction: row;
+    gap: 0;
+    width: auto;
+    max-width: none;
+    height: 48px;
+    pointer-events: auto;
+}
+
+.yvs-host > .ytdVolumeControlsBackgroundScrim {
+    width: 100%;
+}
+
+.ytdVolumeControlsVolumeControlsContainer > .yvs-slider {
+    z-index: 1;
+    padding-right: 12px;
+}
+
 /* YouTube's pill layout adds right padding to the volume area while its own
    slider is active (hover), which made the pill grow on hover. Ours is
    always shown, so keep the resting padding. */
