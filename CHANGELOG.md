@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.9 — 2026-12-31
 
 - Experimental: an optional repeat switch in the player bar, next to autoplay, with its own on, knob and icon colors. It follows the "Loop" item in YouTube's right-click menu. While casting, it repeats the video on the TV as long as the YouTube tab stays open.
 - Fixed: casting could set the TV to full volume. While casting, the slider now shows and sets the TV's own volume.

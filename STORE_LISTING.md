@@ -43,7 +43,7 @@ CONTROLS
 • Drag, click, or use the mouse wheel or trackpad.
 • ↑ / ↓ keys in the player move the new slider, with an on-screen readout.
 • Mute button and the M key work as usual.
-• Works in embedded YouTube players too.
+• Works in YouTube Shorts and embedded players too.
 
 PRIVATE BY DESIGN
 No data collection, no analytics, no network requests. Settings sync through your own Chrome profile.
@@ -81,7 +81,7 @@ Saves the user's slider appearance and volume-curve settings (chrome.storage.syn
 **Host permission justification** (content scripts on `https://www.youtube.com/*` and `https://www.youtube-nocookie.com/*`):
 
 ```
-The extension must run on YouTube watch pages and embedded YouTube players to replace the player's volume slider and set the video element's volume. It does not run on any other site and does not read page content beyond the player's volume controls.
+The extension must run on YouTube watch pages, Shorts and embedded YouTube players to replace the player's volume slider and set the video element's volume. It does not run on any other site and does not read page content beyond the player's volume controls.
 ```
 
 **Remote code:** No, I am not using remote code. All JavaScript is packaged in the extension.
