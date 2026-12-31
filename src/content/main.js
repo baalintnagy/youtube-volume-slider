@@ -2,8 +2,8 @@
  * Page-world content script: replaces YouTube's volume slider and applies the
  * selected volume curve. YouTube's own volume is pinned at 100; the audible
  * gain is applied per <video> element by VolumeGain (see gain.js).
- * While casting, YouTube sends its volume to the device, so YouTube gets its slider back and
- * its volume is left alone.
+ * While casting, YouTube sends its volume to the device. The slider then shows and sets that
+ * volume directly, without the curve, and the position for this computer is kept for later.
  */
 (function () {
     'use strict';
@@ -19,8 +19,18 @@
     const VolumeGain = window.YVS_VolumeGain;
     const PlayerTheme = window.YVS_PlayerTheme;
     const CastRepeat = window.YVS_CastRepeat;
+    const CastVolume = window.YVS_CastVolume;
     const RepeatSwitch = window.YVS_RepeatSwitch;
-    if (!C || !F || !Slider || !VolumeGain || !PlayerTheme || !CastRepeat || !RepeatSwitch) {
+    if (
+        !C ||
+        !F ||
+        !Slider ||
+        !VolumeGain ||
+        !PlayerTheme ||
+        !CastRepeat ||
+        !CastVolume ||
+        !RepeatSwitch
+    ) {
         return;
     }
 
@@ -90,7 +100,7 @@
     function setPosition(p, source) {
         position = clamp01(p);
         players.forEach((ps) => {
-            if (ps.slider && ps.slider.value !== position) {
+            if (ps.slider && !ps.casting && ps.slider.value !== position) {
                 ps.slider.setValue(position);
             }
         });
@@ -124,11 +134,21 @@
         if (p > 0) {
             unmuteIfNeeded(pl);
         }
+        if (isCasting(pl)) {
+            players.get(pl)?.castVolume.set(Math.round(p * 100));
+            return;
+        }
         setPosition(p, source);
     }
 
     function format(p) {
         return F.sliderText(p, gainFn(p), settings.appearance.label);
+    }
+
+    /* The curve and dB values don't apply to a cast device's own volume. */
+    function formatDevice(p) {
+        const text = F.position(p);
+        return { label: settings.appearance.label === 'none' ? '' : text, tooltip: text };
     }
 
     // Players
@@ -172,13 +192,44 @@
         if (!ps) {
             ps = createPlayerState(pl);
         }
-        if (isCasting(pl)) {
-            unmountSlider(ps);
-        } else if (!ps.slider || !ps.slider.el.isConnected || ps.area !== area) {
-            takeOverVolume(pl, ps);
+        syncCasting(pl, ps);
+        if (!ps.slider || !ps.slider.el.isConnected || ps.area !== area) {
+            if (!ps.casting) {
+                takeOverVolume(pl, ps);
+            }
             mountSlider(pl, ps, area);
         }
         syncRepeatSwitch(pl, ps);
+    }
+
+    /* Switches the slider between this computer's volume and the cast device's. */
+    function syncCasting(pl, ps) {
+        const casting = isCasting(pl);
+        if (casting === ps.casting) {
+            return;
+        }
+        ps.casting = casting;
+        if (casting) {
+            showDeviceVolume(pl, ps);
+            return;
+        }
+        ps.castVolume.cancel();
+        takeOverVolume(pl, ps);
+        ps.slider?.setValue(position);
+        ps.slider?.setMuted(pl.querySelector('video')?.muted);
+    }
+
+    function showDeviceVolume(pl, ps) {
+        if (!ps.slider || ps.slider.dragging || ps.castVolume.pending) {
+            return;
+        }
+        const volume = safe(() => pl.getVolume(), 100);
+        // Keep the finer position the user set, e.g. while scrolling on a trackpad.
+        if (Math.round(ps.slider.value * 100) !== volume) {
+            ps.slider.setValue(volume / 100);
+        }
+        ps.slider.refreshText();
+        ps.slider.setMuted(safe(() => pl.isMuted(), false));
     }
 
     function createPlayerState(pl) {
@@ -189,6 +240,12 @@
             osd: null,
             osdTimer: 0,
             adoptedAt: 0,
+            casting: false,
+            castVolume: new CastVolume((volume) => {
+                if (isCasting(pl)) {
+                    safe(() => pl.setVolume(volume));
+                }
+            }),
         };
         ps.listener = (e) => onPlayerVolume(pl, ps, e);
         players.set(pl, ps);
@@ -222,6 +279,7 @@
             const g = gainFn(position);
             safe(() => pl.setVolume(g > 0 ? Math.max(1, Math.round(g * 100)) : 0));
         }
+        ps.castVolume.cancel();
         unmountSlider(ps);
         ps.repeat?.destroy();
         ps.osd?.remove();
@@ -233,9 +291,14 @@
         if (!active) {
             return;
         }
-        if (isCasting(pl) || !ps.slider) {
-            scheduleScan(); // the device's volume, not a change to ours
+        const wasCasting = ps.casting;
+        syncCasting(pl, ps);
+        if (ps.casting) {
+            showDeviceVolume(pl, ps);
             return;
+        }
+        if (wasCasting || !ps.slider) {
+            return; // the device's volume, not a change to ours
         }
         const volume = typeof e?.volume === 'number' ? e.volume : safe(() => pl.getVolume(), 100);
         if (volume === 100) {
@@ -279,7 +342,7 @@
             ariaLabel: 'Volume',
             onInput: (p, source) => userSet(pl, p, source),
             onCommit: savePosition,
-            format,
+            format: (p) => (ps.casting ? formatDevice(p) : format(p)),
             getStep: (kind) => Slider.stepFor(settings.behavior, kind),
         });
         slider.setAppearance(settings.appearance);
@@ -290,6 +353,9 @@
         ps.area = area;
         ps.slider = slider;
         slider.setMuted(pl.querySelector('video')?.muted);
+        if (ps.casting) {
+            showDeviceVolume(pl, ps);
+        }
     }
 
     // Repeat switch
@@ -324,7 +390,8 @@
             ps.osd.className = 'yvs-osd';
             pl.appendChild(ps.osd);
         }
-        ps.osd.textContent = `Volume ${format(position).tooltip}`;
+        const text = ps.casting && ps.slider ? formatDevice(ps.slider.value) : format(position);
+        ps.osd.textContent = `Volume ${text.tooltip}`;
         ps.osd.classList.add('yvs-osd-show');
         clearTimeout(ps.osdTimer);
         ps.osdTimer = setTimeout(() => ps.osd?.classList.remove('yvs-osd-show'), OSD_MS);
@@ -368,17 +435,22 @@
             return; // text input, or the slider handles its own keys
         }
         const pl = playerForKey(target);
-        // While casting, YouTube's own shortcut changes the device's volume. In Shorts, the arrow
-        // keys move between videos.
-        if (!pl || position === null || isCasting(pl) || isShorts(pl)) {
+        // In Shorts, the arrow keys move between videos.
+        if (!pl || position === null || isShorts(pl)) {
             return;
         }
         e.preventDefault();
         e.stopImmediatePropagation();
         const step = settings.behavior.keyStep / 100;
-        userSet(pl, position + (e.key === 'ArrowUp' ? step : -step), 'key');
-        savePosition();
+        const change = e.key === 'ArrowUp' ? step : -step;
         const ps = players.get(pl);
+        if (ps?.casting && ps.slider) {
+            ps.slider.setValue(clamp01(ps.slider.value + change));
+            userSet(pl, ps.slider.value, 'key');
+        } else {
+            userSet(pl, position + change, 'key');
+            savePosition();
+        }
         if (ps) {
             ps.slider?.flash();
             showOsd(pl, ps);

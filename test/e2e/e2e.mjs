@@ -365,6 +365,8 @@ const volumeControls = () =>
         slider: Boolean(document.querySelector('.yvs-slider')),
         youTubePanel: getComputedStyle(document.querySelector('.ytp-volume-panel')).display,
         castVolumes: window.castVolumes,
+        value: Number(document.querySelector('.yvs-slider')?.getAttribute('aria-valuenow')),
+        text: document.querySelector('.yvs-slider')?.getAttribute('aria-valuetext'),
     }));
 const setEnabled = (enabled) =>
     page.evaluate(
@@ -372,7 +374,7 @@ const setEnabled = (enabled) =>
         enabled,
     );
 
-await check("casting: the TV's volume is left to YouTube", async () => {
+await check("casting: the slider shows and sets the TV's volume", async () => {
     await page.waitForSelector('.yvs-slider');
     const before = await state();
     await page.evaluate(() => {
@@ -384,29 +386,56 @@ await check("casting: the TV's volume is left to YouTube", async () => {
     await page.waitForTimeout(300);
     let c = await volumeControls();
     assert.deepEqual(c.castVolumes, [30], 'not pushed to 100');
-    assert.equal(c.slider, false);
-    assert.notEqual(c.youTubePanel, 'none', "YouTube's own slider is back");
+    assert.equal(c.slider, true);
+    assert.equal(c.youTubePanel, 'none', "YouTube's own slider stays hidden");
+    assert.equal(c.value, 30, "shows the TV's volume");
+    assert.doesNotMatch(c.text, /dB/, 'no curve values');
 
     await page.focus('#movie_player');
     await page.keyboard.press('ArrowUp');
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(500);
     c = await volumeControls();
-    assert.deepEqual(c.castVolumes, [30, 35], "YouTube's shortcut reaches the TV");
+    assert.deepEqual(c.castVolumes, [30, 35], 'the player shortcut sets the TV volume');
+    assert.equal(c.value, 35, 'and moves the slider');
+
+    const savedBefore = await page.evaluate(() => window.savedPositions.slice(-1)[0]);
+    await page.focus('.yvs-slider');
+    await page.keyboard.press('End');
+    await page.keyboard.press('PageDown');
+    await page.keyboard.press('Home');
+    c = await volumeControls();
+    assert.deepEqual(c.castVolumes, [30, 35], 'nothing is sent while the slider still moves');
+    await page.waitForTimeout(4700); // the device gets time to report back between changes
+    c = await volumeControls();
+    assert.deepEqual(
+        c.castVolumes,
+        [30, 35, 0],
+        'the slider sets the TV volume, without the curve',
+    );
+    assert.equal(
+        await page.evaluate(() => window.savedPositions.slice(-1)[0]),
+        savedBefore,
+        'the saved position is not touched',
+    );
 
     await setEnabled(false);
     await setEnabled(true);
     await page.waitForTimeout(300);
     c = await volumeControls();
-    assert.deepEqual(c.castVolumes, [30, 35], 'turning the extension off and on changes nothing');
+    assert.deepEqual(
+        c.castVolumes,
+        [30, 35, 0],
+        'turning the extension off and on changes nothing',
+    );
+    assert.equal(c.value, 0, 'and the slider returns with the TV volume');
 
     await page.evaluate(() => window.mockCast({ on: false, state: 1 }));
-    await page.waitForSelector('.yvs-slider');
     await page.waitForTimeout(300); // volume ramp
     const after = await state();
     assert.equal(after.ytVol, 100, 'pinned again');
     near(after.p, before.p, 1e-9, 'same slider position as before casting');
     near(after.native, before.native, 1e-6, 'same loudness as before casting');
-    assert.deepEqual((await volumeControls()).castVolumes, [30, 35]);
+    assert.deepEqual((await volumeControls()).castVolumes, [30, 35, 0]);
 });
 
 await check(
