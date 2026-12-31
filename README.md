@@ -37,7 +37,7 @@ You can also set a **maximum output** cap, and turn any curve into editable cust
 **YouTube player (experimental).** Optional extras for YouTube's own player, all off by default. They rely on YouTube's player markup, so a YouTube update can break them:
 
 - recolor the time slider, the autoplay switch and the loading spinner (this also keeps Chrome's Auto Dark Mode from darkening them)
-- add a repeat switch next to autoplay, with its own on, knob and icon colors. It turns the video's loop on and off, and it stays in step with the "Loop" item in YouTube's right-click menu. While casting, it also repeats the video on the TV: YouTube can't loop there, so the extension jumps back to the start about 1.5 seconds before the end. Keep the YouTube tab open for this.
+- add a repeat switch next to autoplay, with its own on, knob and icon colors. It turns the video's loop on and off, and it stays in step with the "Loop" item in YouTube's right-click menu. While casting, it also repeats the video on the TV: YouTube can't loop there, so the extension jumps back to the start a few seconds before the end: 5 at first, then 1.5 to 7 depending on how fast the TV responds. Keep the YouTube tab open for this.
 
 **Other.** It works on youtube.com and in embedded players (youtube.com/embed, youtube‑nocookie.com). Settings sync across your Chrome profile and apply live to open tabs. You can export and import settings as JSON.
 

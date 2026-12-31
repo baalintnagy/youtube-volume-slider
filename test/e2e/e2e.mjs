@@ -306,10 +306,9 @@ const castSeeksAfter = async (...changes) => {
     return page.evaluate(() => window.castSeeks);
 };
 const RESTART = [[0, true]];
-const COOLDOWN_MS = 3100;
 
 await check('repeat switch: while casting, restarts the video on the device', async () => {
-    const nearEnd = { current: 98.4 };
+    const nearEnd = { current: 94.9 }; // 0.1 s before the safe lead of 5 s
     assert.deepEqual(await castSeeksAfter({ on: true }, nearEnd), [], 'not while repeat is off');
     await page.click('.yvs-repeat-button');
     const s = await repeatState();
@@ -331,12 +330,24 @@ await check('repeat switch: while casting, restarts the video on the device', as
     assert.deepEqual(await castSeeksAfter({ state: 1 }, nearEnd), RESTART, 'near the end');
     assert.deepEqual(await castSeeksAfter(nearEnd), [], 'once, despite a stale position');
 
-    await page.waitForTimeout(COOLDOWN_MS);
+    // The device may miss that restart; the end must still trigger another one.
     assert.deepEqual(await castSeeksAfter({ state: 0 }), RESTART, 'when the end was missed');
+    assert.equal(await page.evaluate(() => window.castPlays), 1, 'and plays');
+    assert.deepEqual(await castSeeksAfter({ state: 1 }, { current: 0.2 }), []);
+});
+
+await check('repeat switch: restarts closer to the end on a device that answers fast', async () => {
+    // The test above ended with the first confirmed restart; the lead adapts after five.
+    for (let i = 1; i < 5; i++) {
+        assert.deepEqual(await castSeeksAfter({ current: 95 }), RESTART, `safe lead, round ${i}`);
+        assert.deepEqual(await castSeeksAfter({ current: 0.2 }), []);
+    }
+    assert.deepEqual(await castSeeksAfter({ current: 95 }), [], 'lead got shorter');
+    assert.deepEqual(await castSeeksAfter({ current: 98.4 }), RESTART);
+    assert.deepEqual(await castSeeksAfter({ current: 0.2 }), []);
 });
 
 await check('repeat switch: stops restarting when repeat or casting ends', async () => {
-    await page.waitForTimeout(COOLDOWN_MS);
     await page.click('.yvs-repeat-button');
     assert.equal((await repeatState()).checked, 'false');
     assert.deepEqual(await castSeeksAfter({ state: 1 }, { current: 99 }), []);

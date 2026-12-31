@@ -82,7 +82,11 @@
         );
     };
     pl.getOption = (module, option) =>
-        module === 'remote' && option === 'casting' ? cast.on : undefined;
+        module === 'remote'
+            ? { casting: cast.on, currentReceiver: { key: 'tv' } }[option]
+            : undefined;
+    window.castPlays = 0;
+    pl.playVideo = () => window.castPlays++;
     pl.getPlayerState = () => cast.state;
     pl.getProgressState = () => ({ ...cast });
     pl.getVideoData = () => ({ isLive: false });
