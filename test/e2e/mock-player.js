@@ -83,7 +83,7 @@
     };
     pl.getOption = (module, option) =>
         module === 'remote'
-            ? { casting: cast.on, currentReceiver: { key: 'tv' } }[option]
+            ? { casting: cast.on, currentReceiver: { key: cast.device ?? 'tv' } }[option]
             : undefined;
     window.castPlays = 0;
     pl.playVideo = () => window.castPlays++;

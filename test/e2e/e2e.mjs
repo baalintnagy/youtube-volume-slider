@@ -336,9 +336,27 @@ await check('repeat switch: while casting, restarts the video on the device', as
     assert.deepEqual(await castSeeksAfter({ state: 1 }, { current: 0.2 }), []);
 });
 
+await check('repeat switch: restarts earlier on a device that proved slow', async () => {
+    // The device missed the end in the test above.
+    assert.deepEqual(await castSeeksAfter({ current: 92 }), []);
+    assert.deepEqual(await castSeeksAfter({ current: 93 }), RESTART);
+    assert.deepEqual(await castSeeksAfter({ current: 0.2 }), []);
+
+    const { duration } = await page.evaluate(() =>
+        document.getElementById('movie_player').getProgressState(),
+    );
+    assert.deepEqual(await castSeeksAfter({ duration: 10, current: 5 }), [], 'very short video');
+    assert.deepEqual(await castSeeksAfter({ current: 6 }), RESTART, 'cuts up to 40%');
+    assert.deepEqual(await castSeeksAfter({ current: 0.2 }), []);
+    assert.deepEqual(await castSeeksAfter({ duration }), []);
+});
+
 await check('repeat switch: restarts closer to the end on a device that answers fast', async () => {
-    // The test above ended with the first confirmed restart; the lead adapts after five.
-    for (let i = 1; i < 5; i++) {
+    await castSeeksAfter({ device: 'fast tv' });
+    assert.deepEqual(await castSeeksAfter({ duration: 10, current: 6 }), [], 'cuts up to 25%');
+    await castSeeksAfter({ duration: 100, current: 0.2 });
+    // The lead adapts after five confirmed restarts.
+    for (let i = 0; i < 5; i++) {
         assert.deepEqual(await castSeeksAfter({ current: 95 }), RESTART, `safe lead, round ${i}`);
         assert.deepEqual(await castSeeksAfter({ current: 0.2 }), []);
     }
@@ -375,7 +393,10 @@ const setEnabled = (enabled) =>
     );
 
 await check("casting: the slider shows and sets the TV's volume", async () => {
-    await page.waitForSelector('.yvs-slider');
+    // The test above stopped casting; wait until the slider shows this computer's volume again.
+    await page.waitForFunction(() =>
+        /dB/.test(document.querySelector('.yvs-slider')?.getAttribute('aria-valuetext')),
+    );
     const before = await state();
     await page.evaluate(() => {
         window.castVolumes.length = 0;

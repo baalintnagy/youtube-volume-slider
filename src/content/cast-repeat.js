@@ -9,16 +9,18 @@
     const ENDED = 0;
     const PLAYING = 1;
     // Devices act on a seek after anything from 0.2 s to over 4 s, and some ignore every command
-    // once the video has ended. So start with a safe lead, and shorten it for devices that
-    // answered several restarts quickly.
+    // once the video has ended. So start with a safe lead, lengthen it as soon as a device proves
+    // slow, and shorten it only for devices that answered several restarts quickly.
     const SAFE_LEAD_S = 5;
     const MIN_LEAD_S = 1.5; // covers the 1 s timer alignment of background tabs
     const MAX_LEAD_S = 7;
     const DELAY_SAMPLES = 5;
     // Times the slowest recent answer, since slow devices also vary the most.
     const LEAD_FACTOR = 2;
-    // For very short videos: never cut more than this share.
+    // For very short videos: never cut more than this share, or a larger one on slow devices, where
+    // the video would otherwise stop for good.
     const MAX_LEAD_SHARE = 0.25;
+    const MAX_LEAD_SHARE_SLOW = 0.4;
     // Until the device confirms a restart, YouTube may report the old position. Then try again.
     const RESTART_TIMEOUT_MS = 8000;
 
@@ -83,7 +85,7 @@
             if (state === ENDED && this._isActive()) {
                 // The lead was too short, or the device missed the seek.
                 this._restartedAt = null;
-                this._delays = [];
+                this._delays = [MAX_LEAD_S / LEAD_FACTOR];
                 this._restart();
                 this.player.playVideo?.();
             }
@@ -108,8 +110,9 @@
             if (!progress?.allowSeeking || !(duration > 0) || this.player.getVideoData?.().isLive) {
                 return null;
             }
-            const lead = Math.min(this._lead(), duration * MAX_LEAD_SHARE);
-            return duration - lead - progress.current;
+            const lead = this._lead();
+            const share = lead > SAFE_LEAD_S ? MAX_LEAD_SHARE_SLOW : MAX_LEAD_SHARE;
+            return duration - Math.min(lead, duration * share) - progress.current;
         }
 
         _lead() {
@@ -118,11 +121,9 @@
                 this._device = device;
                 this._delays = [];
             }
-            if (this._delays.length < DELAY_SAMPLES) {
-                return SAFE_LEAD_S;
-            }
-            const needed = Math.max(...this._delays) * LEAD_FACTOR;
-            return Math.min(MAX_LEAD_S, Math.max(MIN_LEAD_S, needed));
+            const needed = Math.max(0, ...this._delays) * LEAD_FACTOR;
+            const min = this._delays.length < DELAY_SAMPLES ? SAFE_LEAD_S : MIN_LEAD_S;
+            return Math.min(MAX_LEAD_S, Math.max(min, needed));
         }
 
         /** The restart arrived once the video plays near its start again. */
